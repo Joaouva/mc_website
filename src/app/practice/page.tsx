@@ -2,7 +2,7 @@ import Image from 'next/image';
 import styles from './practice.module.css';
 import { getPortfolioData } from '@/lib/portfolio';
 import { withBasePath } from '@/lib/basePath';
-import InlineEdit from '@/components/InlineEdit';
+import ContentFieldsEditor from '@/components/ContentFieldsEditor';
 
 export const metadata = {
   title: 'About',
@@ -37,22 +37,27 @@ export default async function PracticePage() {
 
         {/* Biography texts */}
         <div className={styles.bioContent}>
+          <ContentFieldsEditor fields={[
+            { path: 'general.name', label: 'Architect name', value: general.name },
+            { path: 'general.profileImage', label: 'Profile photo URL', value: general.profileImage },
+            ...general.bio.map((value, index) => ({ path: `general.bio.${index}`, label: `Biography paragraph ${index + 1}`, value, multiline: true }))
+          ]} />
           <p style={{ fontSize: '0.75rem', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--site-muted)', marginBottom: '-16px' }}>
             About the Architect
           </p>
           <h1 className="serif-title" style={{ fontSize: '3rem', color: 'var(--site-ink)' }}>
-            <InlineEdit path="general.name" value={general.name} />
+            {general.name}
           </h1>
           
           {/* Highlighted core introductory text */}
           <p className={styles.bioHighlight}>
-            <InlineEdit path="general.bio.0" value={bioHighlight ?? ''} multiline />
+            {bioHighlight}
           </p>
 
           {/* Core biography body lines */}
           {bioBody.map((paragraph, index) => (
             <p key={index}>
-              <InlineEdit path={`general.bio.${index + 1}`} value={paragraph} multiline />
+              {paragraph}
             </p>
           ))}
         </div>
