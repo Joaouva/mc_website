@@ -307,13 +307,13 @@
   display: block;
   margin: 8px 0 0 auto;
   padding: 6px 10px;
-  border: 1px solid var(--border-medium);
-  background: white;
-  color: var(--text-charcoal);
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
   font: inherit;
   font-size: 0.72rem;
   cursor: pointer;
 }
 
-.fieldSaveButton:hover:not(:disabled) { border-color: var(--accent-terracotta); color: var(--accent-terracotta); }
+.fieldSaveButton:hover:not(:disabled) { background: #333; border-color: #333; color: #fff; }
 .fieldSaveButton:disabled { cursor: wait; opacity: 0.6; }
