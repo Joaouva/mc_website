@@ -1,14 +1,24 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styles from './Navbar.module.css';
 import type { ContactInfo } from '@/data/types';
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 
 export default function Navbar({ contact }: { contact: ContactInfo }) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => setIsAdmin(Boolean(data.user)));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setIsAdmin(Boolean(session?.user)));
+    return () => subscription.unsubscribe();
+  }, []);
 
   const navItems = [
     { label: 'PROJECTS', path: '/projects' },
@@ -25,6 +35,7 @@ export default function Navbar({ contact }: { contact: ContactInfo }) {
           <span className={styles.logoLogo}>MC</span>
           <span className={styles.logoName}>Manuel Cruchinho</span>
         </Link>
+        {isAdmin && <Link href="/admin" className={styles.adminButton}>Admin</Link>}
 
         {/* Desktop Navigation */}
         <nav className={styles.desktopNav}>
