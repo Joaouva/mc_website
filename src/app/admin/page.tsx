@@ -12,14 +12,15 @@ export default function AdminPage() {
 
   // 2. CMS Working Data State (Loaded from JSON)
   const [data, setData] = useState<PortfolioData>(portfolioData as PortfolioData);
+  const [savedData, setSavedData] = useState<PortfolioData>(portfolioData as PortfolioData);
 
   // 3. UI Active States
   const [activeTab, setActiveTab] = useState<'general' | 'bio' | 'projects'>('general');
   const [selectedProjectIndex, setSelectedProjectIndex] = useState<number>(0);
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<{ success: boolean; message: string } | null>(null);
-  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const hasUnsavedChanges = JSON.stringify(data) !== JSON.stringify(savedData);
 
   // Load the initial static data on client mounting
   useEffect(() => {
@@ -30,7 +31,10 @@ export default function AdminPage() {
         return response.json();
       })
       .then(({ content }: { content: PortfolioData | null }) => {
-        if (active && content) setData(content);
+        if (active && content) {
+          setData(content);
+          setSavedData(content);
+        }
       })
       .catch(() => {
         if (active) setSaveStatus({ success: false, message: 'Não foi possível carregar o conteúdo guardado. A mostrar os dados iniciais.' });
@@ -99,7 +103,7 @@ export default function AdminPage() {
   };
 
   // Selected Project fields updates
-  const handleProjectFieldChange = (index: number, key: keyof Project, value: any) => {
+  const handleProjectFieldChange = <Key extends keyof Project>(index: number, key: Key, value: Project[Key]) => {
     setData(prev => {
       const updatedProjects = [...prev.projects];
       updatedProjects[index] = {
@@ -199,20 +203,26 @@ export default function AdminPage() {
 
   // Save the complete portfolio document to Supabase.
   const saveToDisk = async () => {
+    if (!hasUnsavedChanges || isSaving) return;
+
+    const savedSnapshot = structuredClone(data);
     setIsSaving(true);
     setSaveStatus(null);
     try {
       const res = await fetch('/api/save-content', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
+        body: JSON.stringify(savedSnapshot)
       });
       const result = await res.json();
-      
-      setSaveStatus(result);
-      if (res.ok) {
-        setShowSuccessModal(true);
+
+      if (!res.ok || !result.success) {
+        setSaveStatus({ success: false, message: result.message ?? 'Could not save your changes.' });
+        return;
       }
+
+      setSavedData(savedSnapshot);
+      setSaveStatus({ success: true, message: 'Alterações guardadas com sucesso.' });
     } catch (error) {
       setSaveStatus({
         success: false,
@@ -227,24 +237,6 @@ export default function AdminPage() {
 
   return (
     <div className={`${styles.container} container animate-slide-up`}>
-      {/* Dynamic Success overlay message notification */}
-      {showSuccessModal && (
-        <div className={styles.successOverlay} onClick={() => setShowSuccessModal(false)}>
-          <div className={styles.successModal} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.successModalIcon}>✓</div>
-            <h2 className="serif-title">Alterações Guardadas!</h2>
-            <p>
-              'As alterações foram guardadas no CMS e já estão disponíveis para o site.'
-            </p>
-            <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
-              <button onClick={() => setShowSuccessModal(false)} className="btn-minimal" style={{ fontSize: '0.8rem' }}>
-                Fechar
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Main CMS Header */}
       <header className={styles.dashboardHeader}>
         <div>
@@ -258,19 +250,30 @@ export default function AdminPage() {
           <button onClick={handleSignOut} className="btn-minimal" style={{ fontSize: '0.8rem', padding: '10px 20px' }}>
             Terminar sessão
           </button>
-          <button
-            onClick={saveToDisk}
-            disabled={isSaving}
-            className="btn-terracotta"
-            style={{ fontSize: '0.8rem', padding: '10px 24px' }}
-          >
-            {isSaving ? 'A GUARDAR...' : 'GUARDAR ALTERAÇÕES'}
-          </button>
+          {(hasUnsavedChanges || isSaving) && (
+            <button
+              onClick={saveToDisk}
+              disabled={isSaving || isLoading}
+              className="btn-terracotta"
+              style={{ fontSize: '0.8rem', padding: '10px 24px' }}
+            >
+              {isSaving ? 'A GUARDAR...' : 'GUARDAR ALTERAÇÕES'}
+            </button>
+          )}
         </div>
       </header>
 
       {isLoading && <p role="status">A carregar conteúdo guardado…</p>}
-      {saveStatus && !saveStatus.success && <p role="alert">{saveStatus.message}</p>}
+      {saveStatus && !(saveStatus.success && hasUnsavedChanges) && (
+        <div
+          className={`${styles.saveNotice} ${saveStatus.success ? styles.saveNoticeSuccess : styles.saveNoticeError}`}
+          role={saveStatus.success ? 'status' : 'alert'}
+        >
+          <span>{saveStatus.success ? '✓ ' : '!'}</span>
+          <p>{saveStatus.message}</p>
+          <button type="button" onClick={() => setSaveStatus(null)} aria-label="Fechar notificação">×</button>
+        </div>
+      )}
 
       {/* Tab Navigation buttons */}
       <nav className={styles.tabsBar}>
