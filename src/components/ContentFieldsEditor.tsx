@@ -9,7 +9,7 @@ import styles from './ContentFieldsEditor.module.css';
 export interface EditableField { path: string; label: string; value: string; multiline?: boolean; }
 export interface EditablePhotos { path: string; values: string[]; }
 
-export default function ContentFieldsEditor({ fields, photos, startEditing = false }: { fields: EditableField[]; photos?: EditablePhotos; startEditing?: boolean }) {
+export default function ContentFieldsEditor({ fields, photos, startEditing = false, topEditButton = false }: { fields: EditableField[]; photos?: EditablePhotos; startEditing?: boolean; topEditButton?: boolean }) {
   const router = useRouter();
   const [authorized, setAuthorized] = useState(false);
   const [editing, setEditing] = useState(startEditing);
@@ -40,7 +40,7 @@ export default function ContentFieldsEditor({ fields, photos, startEditing = fal
       router.refresh();
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Could not save changes.'); }
   };
-  return <section className={styles.group}>
+  return <section className={`${styles.group} ${topEditButton ? styles.topEditButton : ''}`}>
     {!editing && photos && photos.values.length > 0 && <div className={styles.photoPreview}>{photos.values.filter(Boolean).map((photo, index) => <div key={`${index}-${photo}`}><Image src={photo} alt={`Project image ${index + 1}`} fill sizes="(max-width: 700px) 100vw, 45vw" /></div>)}</div>}
     {editing ? fields.map((field, index) => {
       const Tag = field.multiline ? 'textarea' : 'input';

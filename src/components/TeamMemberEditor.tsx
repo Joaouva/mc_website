@@ -39,7 +39,7 @@ export default function TeamMemberEditor({ member, index, nameClass, roleClass, 
     <input aria-label="Name" value={draft.name} onChange={(event) => update('name', event.target.value)} />
     <input aria-label="Role" value={draft.role} onChange={(event) => update('role', event.target.value)} />
     <textarea aria-label="Bio" value={draft.bio} onChange={(event) => update('bio', event.target.value)} />
-    <label><input type="checkbox" checked={isFormer} onChange={(event) => setIsFormer(event.target.checked)} /> Ex-Colaborador</label>
+    <label className={styles.formerToggle}><input type="checkbox" checked={isFormer} onChange={(event) => setIsFormer(event.target.checked)} /><span>Ex-Colaborador</span></label>
     <div><button className={styles.action} onClick={save}>Save</button><button className={styles.cancel} onClick={() => { setDraft(member); setIsFormer(!member.active); setEditing(false); setStatus(''); }}>Cancel</button></div>
     {status && <small role="status">{status}</small>}
   </div>;

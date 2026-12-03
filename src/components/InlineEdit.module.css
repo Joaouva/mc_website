@@ -7,3 +7,5 @@
 .cancel { padding: .25rem .4rem; border: 0; background: transparent; color: inherit; font: inherit; font-size: .72em; text-decoration: underline; cursor: pointer; }
 .teamFields { display: grid; gap: .5rem; width: 100%; }
 .teamFields input, .teamFields textarea { width: 100%; padding: .25rem .2rem; border: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: inherit; }
+.teamFields .formerToggle { display: inline-flex; align-items: center; justify-self: center; gap: .5rem; }
+.teamFields .formerToggle input { width: auto; margin: 0; }

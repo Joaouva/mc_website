@@ -37,7 +37,7 @@ export default async function ProjectDetailPage({ params }: Props) {
         { path: `projects.${projectIndex}.description`, label: 'Description', value: project.description, multiline: true },
         { path: `projects.${projectIndex}.location`, label: 'Location', value: project.location },
         { path: `projects.${projectIndex}.year`, label: 'Year', value: project.year },
-      ]} photos={{ path: `projects.${projectIndex}.images`, values: project.images }} startEditing={project.title === 'New project'} />
+      ]} photos={{ path: `projects.${projectIndex}.images`, values: project.images }} startEditing={project.title === 'New project'} topEditButton />
       <section className={styles.contentSplit}>
         <div className={styles.description}><p>{project.description}</p></div>
         <dl className={styles.sidebar}>
