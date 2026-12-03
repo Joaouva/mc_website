@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import Image from 'next/image';
 import styles from './ContentFieldsEditor.module.css';
 
 export interface EditableField { path: string; label: string; value: string; multiline?: boolean; }
@@ -40,6 +41,7 @@ export default function ContentFieldsEditor({ fields, photos, startEditing = fal
     } catch (error) { setStatus(error instanceof Error ? error.message : 'Could not save changes.'); }
   };
   return <section className={styles.group}>
+    {!editing && photos && photos.values.length > 0 && <div className={styles.photoPreview}>{photos.values.filter(Boolean).map((photo, index) => <div key={`${index}-${photo}`}><Image src={photo} alt={`Project image ${index + 1}`} fill sizes="(max-width: 700px) 100vw, 45vw" /></div>)}</div>}
     {editing ? fields.map((field, index) => {
       const Tag = field.multiline ? 'textarea' : 'input';
       return <label className={styles.field} key={field.path}><span>{field.label}</span><Tag value={drafts[index]} onChange={(event) => setDrafts((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} /></label>;
