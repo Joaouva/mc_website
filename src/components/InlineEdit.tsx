@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import styles from './InlineEdit.module.css';
 
-export default function InlineEdit({ path, value, multiline = false }: { path: string; value: string; multiline?: boolean }) {
+export default function InlineEdit({ path, value, multiline = false, startEditing = false }: { path: string; value: string; multiline?: boolean; startEditing?: boolean }) {
   const [authorized, setAuthorized] = useState(false);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(startEditing);
   const [draft, setDraft] = useState(value);
   const [savedValue, setSavedValue] = useState(value);
   const [status, setStatus] = useState('');
@@ -31,5 +31,5 @@ export default function InlineEdit({ path, value, multiline = false }: { path: s
     } catch (error) {
       setStatus(error instanceof Error ? error.message : 'Could not save this change.');
     }
-  }}>Save</button>} {status && <small role="status">{status}</small>}</span>;
+  }}>Save</button>}<button type="button" className={styles.cancel} onClick={() => { setDraft(savedValue); setStatus(''); setEditing(false); }}>Cancel</button> {status && <small role="status">{status}</small>}</span>;
 }

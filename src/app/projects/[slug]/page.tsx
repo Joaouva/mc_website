@@ -28,16 +28,16 @@ export default async function ProjectDetailPage({ params }: Props) {
     <article className={styles.container}>
       <header className={styles.headerInfo}>
         <Link href="/projects" className={styles.backBtn}>← Projetos</Link>
-        <p>{CATEGORY_LABELS[project.category] ?? project.category}</p>
-        <h1 className={styles.title}><InlineEdit path={`projects.${projects.indexOf(project)}.title`} value={project.title} /></h1>
+        <p>Tipologia: <InlineEdit path={`projects.${projects.indexOf(project)}.category`} value={project.category} startEditing={project.title === 'New project'} /></p>
+        <h1 className={styles.title}><InlineEdit path={`projects.${projects.indexOf(project)}.title`} value={project.title} startEditing={project.title === 'New project'} /></h1>
       </header>
       <ProjectPhotosEditor projectIndex={projects.indexOf(project)} initialPhotos={project.images} title={project.title} />
       <section className={styles.contentSplit}>
-        <div className={styles.description}><p><InlineEdit path={`projects.${projects.indexOf(project)}.description`} value={project.description} multiline /></p></div>
+        <div className={styles.description}><p><InlineEdit path={`projects.${projects.indexOf(project)}.description`} value={project.description} multiline startEditing={project.title === 'New project'} /></p></div>
         <dl className={styles.sidebar}>
           <div><dt>Tipologia</dt><dd>{CATEGORY_LABELS[project.category] ?? project.category}</dd></div>
-          <div><dt>Localização</dt><dd><InlineEdit path={`projects.${projects.indexOf(project)}.location`} value={project.location} /></dd></div>
-          <div><dt>Ano</dt><dd><InlineEdit path={`projects.${projects.indexOf(project)}.year`} value={project.year} /></dd></div>
+          <div><dt>Localização</dt><dd><InlineEdit path={`projects.${projects.indexOf(project)}.location`} value={project.location} startEditing={project.title === 'New project'} /></dd></div>
+          <div><dt>Ano</dt><dd><InlineEdit path={`projects.${projects.indexOf(project)}.year`} value={project.year} startEditing={project.title === 'New project'} /></dd></div>
         </dl>
       </section>
     </article>
