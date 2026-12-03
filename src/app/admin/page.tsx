@@ -201,6 +201,17 @@ export default function AdminPage() {
     setSelectedProjectIndex(targetIndex);
   };
 
+  const isFieldDirty = (path: string) => {
+    const getValue = (source: unknown) => path.split('.').reduce<unknown>((current, part) => {
+      if (Array.isArray(current)) return current[Number(part)];
+      if (current && typeof current === 'object') return (current as Record<string, unknown>)[part];
+      return undefined;
+    }, source);
+
+    return JSON.stringify(getValue(data)) !== JSON.stringify(getValue(savedData));
+  };
+  const isProjectListDirty = JSON.stringify(data.projects.map(({ slug }) => slug)) !== JSON.stringify(savedData.projects.map(({ slug }) => slug));
+
   // Save the complete portfolio document to Supabase.
   const saveToDisk = async () => {
     if (!hasUnsavedChanges || isSaving) return;
@@ -250,16 +261,6 @@ export default function AdminPage() {
           <button onClick={handleSignOut} className="btn-minimal" style={{ fontSize: '0.8rem', padding: '10px 20px' }}>
             Terminar sessão
           </button>
-          {(hasUnsavedChanges || isSaving) && (
-            <button
-              onClick={saveToDisk}
-              disabled={isSaving || isLoading}
-              className="btn-terracotta"
-              style={{ fontSize: '0.8rem', padding: '10px 24px' }}
-            >
-              {isSaving ? 'A GUARDAR...' : 'GUARDAR ALTERAÇÕES'}
-            </button>
-          )}
         </div>
       </header>
 
@@ -314,6 +315,7 @@ export default function AdminPage() {
                   onChange={(e) => handleGeneralChange('name', e.target.value)}
                   className="form-input"
                 />
+                {isFieldDirty('general.name') && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
               </div>
               <div className="form-group">
                 <label className="form-label">Professional Title</label>
@@ -323,6 +325,7 @@ export default function AdminPage() {
                   onChange={(e) => handleGeneralChange('title', e.target.value)}
                   className="form-input"
                 />
+                {isFieldDirty('general.title') && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
               </div>
             </div>
 
@@ -335,6 +338,7 @@ export default function AdminPage() {
                   onChange={(e) => handleGeneralChange('studioName', e.target.value)}
                   className="form-input"
                 />
+                {isFieldDirty('general.studioName') && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
               </div>
               <div className="form-group">
                 <label className="form-label">Profile Image URL</label>
@@ -344,6 +348,7 @@ export default function AdminPage() {
                   onChange={(e) => handleGeneralChange('profileImage', e.target.value)}
                   className="form-input"
                 />
+                {isFieldDirty('general.profileImage') && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
               </div>
             </div>
           </div>
@@ -362,6 +367,7 @@ export default function AdminPage() {
                   onChange={(e) => handleContactChange('email', e.target.value)}
                   className="form-input"
                 />
+                {isFieldDirty('contact.email') && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
               </div>
               <div className="form-group">
                 <label className="form-label">Studio Telephone</label>
@@ -371,6 +377,7 @@ export default function AdminPage() {
                   onChange={(e) => handleContactChange('phone', e.target.value)}
                   className="form-input"
                 />
+                {isFieldDirty('contact.phone') && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
               </div>
             </div>
 
@@ -383,6 +390,7 @@ export default function AdminPage() {
                   onChange={(e) => handleContactChange('instagram', e.target.value)}
                   className="form-input"
                 />
+                {isFieldDirty('contact.instagram') && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
               </div>
               <div className="form-group">
                 <label className="form-label">LinkedIn Link</label>
@@ -392,6 +400,7 @@ export default function AdminPage() {
                   onChange={(e) => handleContactChange('linkedin', e.target.value)}
                   className="form-input"
                 />
+                {isFieldDirty('contact.linkedin') && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
               </div>
             </div>
 
@@ -403,6 +412,7 @@ export default function AdminPage() {
                 className="form-textarea"
                 style={{ minHeight: '80px' }}
               />
+              {isFieldDirty('contact.address') && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
             </div>
           </div>
         </div>
@@ -419,6 +429,7 @@ export default function AdminPage() {
               + Adicionar Parágrafo
             </button>
           </div>
+          {data.general.bio.length !== savedData.general.bio.length && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alterações da biografia'}</button>}
 
           <div className={styles.bioList}>
             {data.general.bio.map((paragraph, index) => (
@@ -443,6 +454,7 @@ export default function AdminPage() {
                   className="form-textarea"
                   style={{ minHeight: '85px', flex: 1 }}
                 />
+                {isFieldDirty(`general.bio.${index}`) && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
                 <button
                   onClick={() => removeBioLine(index)}
                   className={styles.removeBtn}
@@ -473,6 +485,7 @@ export default function AdminPage() {
                 + Novo
               </button>
             </div>
+            {isProjectListDirty && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alterações da lista'}</button>}
 
             <div className={styles.projectList}>
               {data.projects.map((project, index) => (
@@ -532,6 +545,7 @@ export default function AdminPage() {
                     onChange={(e) => handleProjectFieldChange(selectedProjectIndex, 'title', e.target.value)}
                     className="form-input"
                   />
+                  {isFieldDirty(`projects.${selectedProjectIndex}.title`) && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
                 </div>
                 <div className="form-group">
                   <label className="form-label">URL Slug Identifier (lowercase, no spaces)</label>
@@ -541,6 +555,7 @@ export default function AdminPage() {
                     onChange={(e) => handleProjectFieldChange(selectedProjectIndex, 'slug', e.target.value.toLowerCase().replace(/\s+/g, '-'))}
                     className="form-input"
                   />
+                  {isFieldDirty(`projects.${selectedProjectIndex}.slug`) && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
                 </div>
               </div>
 
@@ -557,6 +572,7 @@ export default function AdminPage() {
                     <option value="interior">Interior | Design</option>
                     <option value="urban">Urban | Public Space</option>
                   </select>
+                  {isFieldDirty(`projects.${selectedProjectIndex}.category`) && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
                 </div>
                 <div className="form-group">
                   <div className={styles.formRow} style={{ margin: 0 }}>
@@ -568,6 +584,7 @@ export default function AdminPage() {
                         onChange={(e) => handleProjectFieldChange(selectedProjectIndex, 'year', e.target.value)}
                         className="form-input"
                       />
+                      {isFieldDirty(`projects.${selectedProjectIndex}.year`) && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
                     </div>
                     <div className="form-group">
                       <label className="form-label">Location</label>
@@ -577,6 +594,7 @@ export default function AdminPage() {
                         onChange={(e) => handleProjectFieldChange(selectedProjectIndex, 'location', e.target.value)}
                         className="form-input"
                       />
+                      {isFieldDirty(`projects.${selectedProjectIndex}.location`) && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
                     </div>
                   </div>
                 </div>
@@ -591,6 +609,7 @@ export default function AdminPage() {
                   className="form-input"
                   placeholder="ex: Residential, Minimalist, Sustainable"
                 />
+                {isFieldDirty(`projects.${selectedProjectIndex}.tags`) && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
               </div>
 
               <div className="form-group" style={{ marginBottom: '28px' }}>
@@ -600,6 +619,7 @@ export default function AdminPage() {
                   onChange={(e) => handleProjectFieldChange(selectedProjectIndex, 'description', e.target.value)}
                   className="form-textarea"
                 />
+                {isFieldDirty(`projects.${selectedProjectIndex}.description`) && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
               </div>
 
               {/* Dynamic Project image URLs manager */}
@@ -628,6 +648,7 @@ export default function AdminPage() {
                         className="form-input"
                         style={{ flex: 1 }}
                       />
+                      {isFieldDirty(`projects.${selectedProjectIndex}.images.${imgIndex}`) && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
                       <button
                         onClick={() => removeProjectImageField(selectedProjectIndex, imgIndex)}
                         className={styles.removeBtn}

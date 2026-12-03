@@ -302,3 +302,18 @@
 .saveNotice button { border: 0; background: transparent; color: inherit; font-size: 1.25rem; cursor: pointer; }
 .saveNoticeSuccess { color: #275b3b; background: #f3f8f4; }
 .saveNoticeError { color: #8d2929; background: #fff6f5; }
+
+.fieldSaveButton {
+  display: block;
+  margin: 8px 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--border-medium);
+  background: white;
+  color: var(--text-charcoal);
+  font: inherit;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.fieldSaveButton:hover:not(:disabled) { border-color: var(--accent-terracotta); color: var(--accent-terracotta); }
+.fieldSaveButton:disabled { cursor: wait; opacity: 0.6; }
