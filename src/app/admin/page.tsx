@@ -1,23 +1,17 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import styles from './admin.module.css';
 import portfolioData from '@/data/portfolio.json';
 import { PortfolioData, Project, GeneralInfo, ContactInfo } from '@/data/types';
+import { createClient } from '@/lib/supabase/client';
 
 export default function AdminPage() {
-  // 1. Passphrase Barrier State
-  const [passphrase, setPassphrase] = useState('');
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [loginError, setLoginError] = useState('');
+  const router = useRouter();
 
   // 2. CMS Working Data State (Loaded from JSON)
-  const [data, setData] = useState<PortfolioData>({
-    general: { name: '', title: '', studioName: '', logoUrl: '', profileImage: '', bio: [] },
-    contact: { email: '', phone: '', address: '', instagram: '', linkedin: '' },
-    projects: [],
-    team: []
-  });
+  const [data, setData] = useState<PortfolioData>(portfolioData as PortfolioData);
 
   // 3. UI Active States
   const [activeTab, setActiveTab] = useState<'general' | 'bio' | 'projects'>('general');
@@ -25,29 +19,30 @@ export default function AdminPage() {
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<{ success: boolean; message: string } | null>(null);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
-  const [isLocalMode, setIsLocalMode] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Load the initial static data on client mounting
   useEffect(() => {
-    setData(portfolioData as PortfolioData);
-    
-    // Check if running on local development port
-    if (typeof window !== 'undefined') {
-      const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      setIsLocalMode(isLocal);
-    }
+    let active = true;
+    fetch('/api/save-content')
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Could not load saved content.');
+        return response.json();
+      })
+      .then(({ content }: { content: PortfolioData | null }) => {
+        if (active && content) setData(content);
+      })
+      .catch(() => {
+        if (active) setSaveStatus({ success: false, message: 'Não foi possível carregar o conteúdo guardado. A mostrar os dados iniciais.' });
+      })
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
   }, []);
 
-  // Simple, elegant passphrase validation check
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Default security key (simple, zero-cost developer gate)
-    if (passphrase === 'arquitetura' || passphrase === 'mcaStudio') {
-      setIsAuthenticated(true);
-      setLoginError('');
-    } else {
-      setLoginError('Incorreto. Por favor tente novamente.');
-    }
+  const handleSignOut = async () => {
+    await createClient().auth.signOut();
+    router.replace('/admin/login');
+    router.refresh();
   };
 
   // General & Contact inputs handlers
@@ -202,7 +197,7 @@ export default function AdminPage() {
     setSelectedProjectIndex(targetIndex);
   };
 
-  // Write changes back to server file (Development only)
+  // Save the complete portfolio document to Supabase.
   const saveToDisk = async () => {
     setIsSaving(true);
     setSaveStatus(null);
@@ -218,74 +213,15 @@ export default function AdminPage() {
       if (res.ok) {
         setShowSuccessModal(true);
       }
-    } catch (e: any) {
+    } catch (error) {
       setSaveStatus({
         success: false,
-        message: `Network Error: Failed to contact CMS API. ${e.message || e}`
+        message: `Network error: ${error instanceof Error ? error.message : 'Could not contact the CMS.'}`
       });
     } finally {
       setIsSaving(false);
     }
   };
-
-  // Export JSON download utility for production environments
-  const exportJsonConfig = () => {
-    const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
-      JSON.stringify(data, null, 2)
-    )}`;
-    const downloadAnchor = document.createElement('a');
-    downloadAnchor.setAttribute('href', jsonString);
-    downloadAnchor.setAttribute('download', 'portfolio.json');
-    document.body.appendChild(downloadAnchor);
-    downloadAnchor.click();
-    downloadAnchor.remove();
-  };
-
-  // Passphrase Barrier lock screen UI
-  if (!isAuthenticated) {
-    return (
-      <div className={`${styles.lockScreen} animate-slide-up`}>
-        <div style={{
-          width: '40px',
-          height: '40px',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          borderRadius: '50%',
-          backgroundColor: 'var(--accent-terracotta)',
-          color: 'white',
-          fontSize: '1rem',
-          margin: '0 auto 20px auto'
-        }}>
-          🔒
-        </div>
-        <h1>MCA Studio CMS</h1>
-        <p>Introduza a palavra-passe para aceder ao editor visual.</p>
-        
-        <form onSubmit={handleLogin} className="form-fields" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div className="form-group" style={{ textAlign: 'left' }}>
-            <input
-              type="password"
-              required
-              value={passphrase}
-              onChange={(e) => setPassphrase(e.target.value)}
-              className="form-input"
-              placeholder="Palavra-passe (ex: arquitetura)"
-              style={{ textAlign: 'center' }}
-            />
-          </div>
-          {loginError && (
-            <p style={{ color: 'var(--accent-terracotta)', fontSize: '0.75rem', marginTop: '-8px' }}>
-              {loginError}
-            </p>
-          )}
-          <button type="submit" className="btn-terracotta" style={{ width: '100%' }}>
-            Aceder ao Editor
-          </button>
-        </form>
-      </div>
-    );
-  }
 
   const selectedProject = data.projects[selectedProjectIndex];
 
@@ -298,16 +234,9 @@ export default function AdminPage() {
             <div className={styles.successModalIcon}>✓</div>
             <h2 className="serif-title">Alterações Guardadas!</h2>
             <p>
-              {isLocalMode
-                ? 'Os seus dados foram escritos diretamente no ficheiro "src/data/portfolio.json". As alterações estão guardadas no código e prontas a serem publicadas no git!'
-                : 'As alterações foram efetuadas no seu browser. Como o servidor está em modo de produção (read-only), deve descarregar o ficheiro configurado e substituir "src/data/portfolio.json" na pasta do seu projeto.'}
+              'As alterações foram guardadas no CMS e já estão disponíveis para o site.'
             </p>
             <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
-              {!isLocalMode && (
-                <button onClick={exportJsonConfig} className="btn-terracotta" style={{ fontSize: '0.8rem' }}>
-                  Descarregar portfolio.json
-                </button>
-              )}
               <button onClick={() => setShowSuccessModal(false)} className="btn-minimal" style={{ fontSize: '0.8rem' }}>
                 Fechar
               </button>
@@ -326,8 +255,8 @@ export default function AdminPage() {
         </div>
 
         <div className={styles.headerActions}>
-          <button onClick={exportJsonConfig} className="btn-minimal" style={{ fontSize: '0.8rem', padding: '10px 20px' }}>
-            Export JSON
+          <button onClick={handleSignOut} className="btn-minimal" style={{ fontSize: '0.8rem', padding: '10px 20px' }}>
+            Terminar sessão
           </button>
           <button
             onClick={saveToDisk}
@@ -340,17 +269,8 @@ export default function AdminPage() {
         </div>
       </header>
 
-      {/* Read-only warning info block in production environments */}
-      {!isLocalMode && (
-        <div className={styles.alertInfo}>
-          <span>
-            ⚠️ <strong>Modo de Produção Activo:</strong> O salvamento direto no disco está bloqueado neste servidor remoto. Descarregue o ficheiro editado usando "Export JSON" para atualizar o projeto.
-          </span>
-          <button onClick={exportJsonConfig} className="btn-minimal" style={{ borderColor: 'var(--accent-terracotta)', color: 'var(--accent-terracotta)', padding: '6px 14px', fontSize: '0.7rem' }}>
-            Download JSON
-          </button>
-        </div>
-      )}
+      {isLoading && <p role="status">A carregar conteúdo guardado…</p>}
+      {saveStatus && !saveStatus.success && <p role="alert">{saveStatus.message}</p>}
 
       {/* Tab Navigation buttons */}
       <nav className={styles.tabsBar}>

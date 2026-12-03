@@ -4,13 +4,11 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styles from './Navbar.module.css';
-import portfolioData from '@/data/portfolio.json';
+import type { ContactInfo } from '@/data/types';
 
-export default function Navbar() {
+export default function Navbar({ contact }: { contact: ContactInfo }) {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
-
-  const { contact } = portfolioData;
 
   const navItems = [
     { label: 'PROJECTS', path: '/projects' },

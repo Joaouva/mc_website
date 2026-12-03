@@ -2,24 +2,22 @@ import Image from 'next/image';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import styles from './project-detail.module.css';
-import portfolioData from '@/data/portfolio.json';
 import { CATEGORY_LABELS } from '@/data/types';
+import { getPortfolioData } from '@/lib/portfolio';
 
 interface Props { params: Promise<{ slug: string }>; }
 
-export async function generateStaticParams() {
-  return portfolioData.projects.map(({ slug }) => ({ slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project = portfolioData.projects.find((item) => item.slug === slug);
+  const { projects } = await getPortfolioData();
+  const project = projects.find((item) => item.slug === slug);
   return { title: project?.title ?? 'Projeto não encontrado', description: project?.description };
 }
 
 export default async function ProjectDetailPage({ params }: Props) {
   const { slug } = await params;
-  const project = portfolioData.projects.find((item) => item.slug.toLowerCase() === slug.toLowerCase());
+  const { projects } = await getPortfolioData();
+  const project = projects.find((item) => item.slug.toLowerCase() === slug.toLowerCase());
 
   if (!project) {
     return <div className={styles.notFoundWrapper}><h1>404</h1><Link href="/projects">Voltar aos projetos</Link></div>;
