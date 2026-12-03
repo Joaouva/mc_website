@@ -43,7 +43,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: false, message: 'Invalid portfolio content.' }, { status: 400 });
   }
 
-  const { error } = await client.from('portfolio_content').upsert({ id: 1, content, updated_at: new Date().toISOString() });
+  const { data: savedRow, error } = await client
+    .from('portfolio_content')
+    .upsert({ id: 1, content, updated_at: new Date().toISOString() })
+    .select('id, updated_at')
+    .single();
   if (error) return NextResponse.json({ success: false, message: `Could not save content: ${error.message}` }, { status: 500 });
-  return NextResponse.json({ success: true, message: 'Content saved to Supabase.' });
+  if (!savedRow) return NextResponse.json({ success: false, message: 'Supabase did not confirm the save.' }, { status: 500 });
+  return NextResponse.json({ success: true, message: 'Content saved to Supabase.', updatedAt: savedRow.updated_at });
 }

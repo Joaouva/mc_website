@@ -6,6 +6,8 @@ import Navbar from '@/components/Navbar';
 import fallbackContent from '@/data/portfolio.json';
 import { getPortfolioData } from '@/lib/portfolio';
 
+export const dynamic = 'force-dynamic';
+
 // CMS content is read through the Supabase client, which Next.js cannot infer
 // as dynamic data. Render on each request so published edits appear immediately.
 export const dynamic = 'force-dynamic';
