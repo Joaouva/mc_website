@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import styles from './team.module.css';
-import portfolioData from '@/data/portfolio.json';
+import { getPortfolioData } from '@/lib/portfolio';
 import { TeamMember } from '@/data/types';
 import { withBasePath } from '@/lib/basePath';
 
@@ -9,8 +9,8 @@ export const metadata = {
   description: 'Meet the team behind MCA - Manuel Cruchinho Arquitectos, past and present.'
 };
 
-export default function TeamPage() {
-  const { team } = portfolioData;
+export default async function TeamPage() {
+  const { team } = await getPortfolioData();
 
   return (
     <div className={`${styles.container} animate-slide-up`}>

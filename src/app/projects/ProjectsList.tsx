@@ -1,11 +1,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import styles from './projects.module.css';
-import portfolioData from '@/data/portfolio.json';
-import { CATEGORY_LABELS } from '@/data/types';
+import { CATEGORY_LABELS, type PortfolioData } from '@/data/types';
 
-export default function ProjectsList() {
-  const { projects } = portfolioData;
+export default function ProjectsList({ portfolio }: { portfolio: PortfolioData }) {
+  const { projects } = portfolio;
   return (
     <section className={styles.projects}>
       <header className={styles.header}>

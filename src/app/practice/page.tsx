@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import styles from './practice.module.css';
-import portfolioData from '@/data/portfolio.json';
+import { getPortfolioData } from '@/lib/portfolio';
 import { withBasePath } from '@/lib/basePath';
 
 export const metadata = {
@@ -8,8 +8,8 @@ export const metadata = {
   description: 'Learn about Manuel Cruchinho (MCA), his training at IST, his extensive background at SalaSul, and his architectural principles.'
 };
 
-export default function PracticePage() {
-  const { general } = portfolioData;
+export default async function PracticePage() {
+  const { general } = await getPortfolioData();
 
   // Segment bio array blocks: first block for highlight, next blocks for details
   const bioHighlight = general.bio[0];

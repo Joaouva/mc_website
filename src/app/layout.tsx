@@ -3,7 +3,8 @@ import localFont from 'next/font/local';
 import Link from 'next/link';
 import './globals.css';
 import Navbar from '@/components/Navbar';
-import portfolioData from '@/data/portfolio.json';
+import fallbackContent from '@/data/portfolio.json';
+import { getPortfolioData } from '@/lib/portfolio';
 
 const helveticaCondensed = localFont({
   src: './fonts/HelveticaCondensed-Regular.ttf',
@@ -13,10 +14,7 @@ const helveticaCondensed = localFont({
 });
 
 export const metadata: Metadata = {
-  title: {
-    default: `${portfolioData.general.name} | ${portfolioData.general.title}`,
-    template: `%s | ${portfolioData.general.name}`
-  },
+  title: { default: `${fallbackContent.general.name} | ${fallbackContent.general.title}`, template: `%s | ${fallbackContent.general.name}` },
   description: 'Portfolio of Manuel Cruchinho (MCA) - Minimalist Architecture, Sustainable Design, & Space Planning in Lisbon, Portugal.',
   keywords: ['Architecture', 'Manuel Cruchinho', 'Lisbon Architect', 'Minimalist Design', 'Sustainable Architecture', 'MCA', 'Interior Design'],
   authors: [{ name: 'Manuel Cruchinho' }],
@@ -26,18 +24,19 @@ export const metadata: Metadata = {
   }
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const portfolio = await getPortfolioData();
   const currentYear = new Date().getFullYear();
 
   return (
     <html lang="en" className={helveticaCondensed.variable}>
       <body className="watercolor-bg">
         {/* Navigation Bar */}
-        <Navbar />
+          <Navbar contact={portfolio.contact} />
 
         {/* Core Layout Main Wrapper */}
         <main className="main-content">
@@ -88,7 +87,7 @@ export default function RootLayout({
               color: 'var(--site-muted)',
               lineHeight: '1.8'
             }}>
-              <p>© {currentYear} {portfolioData.general.studioName}. All rights reserved.</p>
+              <p>© {currentYear} {portfolio.general.studioName}. All rights reserved.</p>
               <p style={{ marginTop: '4px', fontSize: '0.65rem', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                 Lisbon, Portugal
               </p>

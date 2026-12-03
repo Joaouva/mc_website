@@ -4,13 +4,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import styles from './page.module.css';
-import portfolioData from '@/data/portfolio.json';
+import type { PortfolioData } from '@/data/types';
 
 const introImage = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1800&auto=format&fit=crop&q=85';
 
-export default function HomeExperience() {
+export default function HomeExperience({ portfolio }: { portfolio: PortfolioData }) {
   const [hasEntered, setHasEntered] = useState(false);
-  const { general, projects } = portfolioData;
+  const { general, projects } = portfolio;
 
   useEffect(() => {
     const timer = window.setTimeout(() => setHasEntered(true), 2600);
