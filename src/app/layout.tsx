@@ -80,7 +80,6 @@ export default async function RootLayout({
               <Link href="/projects" style={{ opacity: 0.6 }}>Projects</Link>
               <Link href="/practice" style={{ opacity: 0.6 }}>About Me</Link>
               <Link href="/contact" style={{ opacity: 0.6 }}>Contact</Link>
-              <Link href="/admin" style={{ opacity: 0.6 }}>CMS</Link>
             </div>
 
             {/* Copyright & Location */}

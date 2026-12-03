@@ -17,12 +17,12 @@ export default function InlineEdit({ path, value, multiline = false }: { path: s
   }, []);
   useEffect(() => { setDraft(value); setSavedValue(value); }, [value]);
   if (!authorized) return <>{savedValue}</>;
-  if (!editing) return <span>{savedValue} <button type="button" onClick={() => setEditing(true)}>Editar</button></span>;
+  if (!editing) return <span>{savedValue} <button type="button" className="inline-edit-button" onClick={() => setEditing(true)}>Edit</button></span>;
   const Field = multiline ? 'textarea' : 'input';
-  return <span><Field value={draft} onChange={(event) => setDraft(event.target.value)} />{draft !== value && <button type="button" onClick={async () => {
+  return <span><Field value={draft} onChange={(event) => setDraft(event.target.value)} />{draft !== savedValue && <button type="button" className="inline-edit-button" onClick={async () => {
     const response = await fetch('/api/save-content', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, value: draft }) });
     const result = await response.json();
     setStatus(result.success ? 'Guardado' : result.message ?? 'Falha ao guardar');
     if (result.success) { setSavedValue(draft); setEditing(false); }
-  }}>Guardar</button>} {status && <small role="status">{status}</small>}</span>;
+  }}>Save</button>} {status && <small role="status">{status}</small>}</span>;
 }

@@ -5,6 +5,7 @@
 .logoName { font-size: .75rem; color: var(--site-muted); }
 .adminButton { display: inline-flex; align-self: flex-start; margin-top: .75rem; padding: .5rem .85rem; background: #111; color: #fff; font-size: .75rem; text-decoration: none; }
 .adminButton:hover { background: #333; }
+.adminButton, .adminButton:hover { color: #fff; }
 .desktopNav { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; margin-top: auto; margin-bottom: auto; }
 .navLink { position: relative; padding: .3rem 0; color: var(--site-muted); font-size: .875rem; text-decoration: none; transition: color .25s ease, transform .25s ease; }
 .navLink:hover, .activeLink { color: var(--site-ink); transform: translateX(.25rem); }

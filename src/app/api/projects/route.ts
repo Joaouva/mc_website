@@ -21,7 +21,7 @@ export async function POST() {
   if (loadError || !row) return NextResponse.json({ success: false, message: loadError?.message ?? 'Portfolio content not found.' }, { status: 500 });
   const content = row.content as PortfolioData;
   const slug = `new-project-${Date.now()}`;
-  content.projects.push({ slug, title: 'New project', category: 'residential', year: String(new Date().getFullYear()), location: '', description: '', tags: [], images: [] });
+  content.projects.push({ slug, title: 'New project', category: 'residential', year: String(new Date().getFullYear()), location: '', description: '', tags: [], images: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200'] });
   const { error } = await client.from('portfolio_content').update({ content, updated_at: new Date().toISOString() }).eq('id', 1);
   if (error) return NextResponse.json({ success: false, message: error.message }, { status: 500 });
   return NextResponse.json({ success: true, slug });

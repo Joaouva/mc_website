@@ -57,7 +57,7 @@ export async function PATCH(request: Request) {
   const client = await getAuthenticatedClient();
   if (!client) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
   const body = await request.json() as { path?: string; value?: unknown };
-  if (!body.path || !/^(general|contact)(\.[a-zA-Z]+|\.bio\.\d+)$|^projects\.\d+\.(title|slug|category|year|location|description)$/.test(body.path)) {
+  if (!body.path || !/^(general|contact)(\.[a-zA-Z]+|\.bio\.\d+)$|^projects\.\d+\.(title|slug|category|year|location|description)$|^team\.\d+\.(name|role|bio)$/.test(body.path)) {
     return NextResponse.json({ success: false, message: 'Invalid content path.' }, { status: 400 });
   }
   const { data: row, error: loadError } = await client.from('portfolio_content').select('content').eq('id', 1).single();

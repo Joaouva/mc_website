@@ -3,6 +3,7 @@ import styles from './team.module.css';
 import { getPortfolioData } from '@/lib/portfolio';
 import { TeamMember } from '@/data/types';
 import { withBasePath } from '@/lib/basePath';
+import InlineEdit from '@/components/InlineEdit';
 
 export const metadata = {
   title: 'Team',
@@ -37,14 +38,14 @@ export default async function TeamPage() {
                 </div>
               </div>
 
-              <h3 className={styles.name}>{member.name}</h3>
+              <h3 className={styles.name}><InlineEdit path={`team.${team.indexOf(member)}.name`} value={member.name} /></h3>
               <p className={`${styles.role} ${!member.active ? styles.roleInactive : ''}`}>
-                {member.role}
+                <InlineEdit path={`team.${team.indexOf(member)}.role`} value={member.role} />
               </p>
               {!member.active && (
                 <span className={styles.formerBadge}>Ex-Colaborador</span>
               )}
-              <p className={styles.bio}>{member.bio}</p>
+              <p className={styles.bio}><InlineEdit path={`team.${team.indexOf(member)}.bio`} value={member.bio} multiline /></p>
             </div>
           ))}
         </div>
