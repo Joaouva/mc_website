@@ -24,7 +24,7 @@ export async function GET() {
   if (!client) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const { data, error } = await client.from('portfolio_content').select('content').eq('id', 1).maybeSingle();
-  if (error) return NextResponse.json({ error: 'Could not load saved content.' }, { status: 500 });
+  if (error) return NextResponse.json({ error: `Could not load saved content: ${error.message}` }, { status: 500 });
   return NextResponse.json({ content: data?.content ?? null });
 }
 
@@ -44,6 +44,6 @@ export async function POST(request: Request) {
   }
 
   const { error } = await client.from('portfolio_content').upsert({ id: 1, content, updated_at: new Date().toISOString() });
-  if (error) return NextResponse.json({ success: false, message: 'Could not save content. Check the Supabase table setup.' }, { status: 500 });
+  if (error) return NextResponse.json({ success: false, message: `Could not save content: ${error.message}` }, { status: 500 });
   return NextResponse.json({ success: true, message: 'Content saved to Supabase.' });
 }
