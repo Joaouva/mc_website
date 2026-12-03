@@ -2,6 +2,7 @@ import Image from 'next/image';
 import styles from './practice.module.css';
 import { getPortfolioData } from '@/lib/portfolio';
 import { withBasePath } from '@/lib/basePath';
+import InlineEdit from '@/components/InlineEdit';
 
 export const metadata = {
   title: 'About',
@@ -40,18 +41,18 @@ export default async function PracticePage() {
             About the Architect
           </p>
           <h1 className="serif-title" style={{ fontSize: '3rem', color: 'var(--site-ink)' }}>
-            Manuel Cruchinho
+            <InlineEdit path="general.name" value={general.name} />
           </h1>
           
           {/* Highlighted core introductory text */}
           <p className={styles.bioHighlight}>
-            {bioHighlight}
+            <InlineEdit path="general.bio.0" value={bioHighlight ?? ''} multiline />
           </p>
 
           {/* Core biography body lines */}
           {bioBody.map((paragraph, index) => (
             <p key={index}>
-              {paragraph}
+              <InlineEdit path={`general.bio.${index + 1}`} value={paragraph} multiline />
             </p>
           ))}
         </div>

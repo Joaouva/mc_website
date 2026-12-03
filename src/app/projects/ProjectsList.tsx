@@ -2,6 +2,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import styles from './projects.module.css';
 import { CATEGORY_LABELS, type PortfolioData } from '@/data/types';
+import AddProjectButton from '@/components/AddProjectButton';
+import InlineEdit from '@/components/InlineEdit';
 
 export default function ProjectsList({ portfolio }: { portfolio: PortfolioData }) {
   const { projects } = portfolio;
@@ -10,16 +12,13 @@ export default function ProjectsList({ portfolio }: { portfolio: PortfolioData }
       <header className={styles.header}>
         <p>Projetos · {projects.length}</p>
         <h1>Uma coleção de lugares pensados a partir do contexto.</h1>
+        <AddProjectButton />
       </header>
 
       <div className={styles.grid}>
         {projects.map((project, index) => (
-          <Link
-            href={`/projects/${project.slug}`}
-            className={styles.project}
-            key={project.slug}
-            aria-label={`Ver ${project.title}`}
-          >
+          <div className={styles.project} key={project.slug}>
+            <Link href={`/projects/${project.slug}`} aria-label={`Ver ${project.title}`}>
             <Image
               src={project.images[0]}
               alt={project.title}
@@ -28,11 +27,12 @@ export default function ProjectsList({ portfolio }: { portfolio: PortfolioData }
               className={styles.image}
               priority={index < 4}
             />
+            </Link>
             <div className={styles.projectInfo}>
-              <p>{project.title}</p>
-              <span>{CATEGORY_LABELS[project.category] ?? project.category} · {project.location}</span>
+              <p><InlineEdit path={`projects.${index}.title`} value={project.title} /></p>
+              <span>{CATEGORY_LABELS[project.category] ?? project.category} · <InlineEdit path={`projects.${index}.location`} value={project.location} /></span>
             </div>
-          </Link>
+          </div>
         ))}
       </div>
     </section>

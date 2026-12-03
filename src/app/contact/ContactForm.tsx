@@ -3,6 +3,7 @@
 import { useState, FormEvent } from 'react';
 import styles from './contact.module.css';
 import type { ContactInfo } from '@/data/types';
+import InlineEdit from '@/components/InlineEdit';
 
 export default function ContactForm({ contact }: { contact: ContactInfo }) {
 
@@ -44,7 +45,7 @@ export default function ContactForm({ contact }: { contact: ContactInfo }) {
           <div className={styles.infoSection}>
             <h2>Email</h2>
             <a href={`mailto:${contact.email}`} className={styles.emailLink}>
-              {contact.email}
+              <InlineEdit path="contact.email" value={contact.email} />
             </a>
           </div>
 
@@ -52,11 +53,7 @@ export default function ContactForm({ contact }: { contact: ContactInfo }) {
           <div className={styles.infoSection}>
             <h2>Lisbon Studio</h2>
             <p className={styles.addressText}>
-              {contact.address.split('\n').map((line, index) => (
-                <span key={index} style={{ display: 'block' }}>
-                  {line}
-                </span>
-              ))}
+              <InlineEdit path="contact.address" value={contact.address} multiline />
             </p>
           </div>
 

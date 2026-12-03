@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import styles from './page.module.css';
 import type { PortfolioData } from '@/data/types';
+import InlineEdit from '@/components/InlineEdit';
 
 const introImage = 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1800&auto=format&fit=crop&q=85';
 
@@ -45,7 +46,7 @@ export default function HomeExperience({ portfolio }: { portfolio: PortfolioData
           <p className={styles.kicker}>O atelier</p>
           <div>
             <h2>Cada projeto começa por escutar: o lugar, a matéria e a forma de viver de quem o vai habitar.</h2>
-            <p>{general.bio[0]}</p>
+            <p><InlineEdit path="general.bio.0" value={general.bio[0] ?? ''} multiline /></p>
             <Link href="/practice" className={styles.textLink}>Conhecer o atelier <span>↘</span></Link>
           </div>
         </section>
@@ -56,7 +57,7 @@ export default function HomeExperience({ portfolio }: { portfolio: PortfolioData
             {projects.slice(0, 2).map((project, index) => (
               <Link href={`/projects/${project.slug}`} className={`${styles.project} ${index === 1 ? styles.projectOffset : ''}`} key={project.slug}>
                 <div className={styles.projectImage}><Image src={project.images[0]} alt={project.title} fill sizes="(max-width: 768px) 100vw, 45vw" /></div>
-                <div className={styles.projectMeta}><span>{project.title}</span><span>{project.location}, {project.year}</span></div>
+                <div className={styles.projectMeta}><span><InlineEdit path={`projects.${portfolio.projects.indexOf(project)}.title`} value={project.title} /></span><span>{project.location}, {project.year}</span></div>
               </Link>
             ))}
           </div>

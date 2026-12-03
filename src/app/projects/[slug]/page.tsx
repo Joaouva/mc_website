@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import styles from './project-detail.module.css';
 import { CATEGORY_LABELS } from '@/data/types';
 import { getPortfolioData } from '@/lib/portfolio';
+import InlineEdit from '@/components/InlineEdit';
 
 interface Props { params: Promise<{ slug: string }>; }
 
@@ -30,15 +31,15 @@ export default async function ProjectDetailPage({ params }: Props) {
       <header className={styles.headerInfo}>
         <Link href="/projects" className={styles.backBtn}>← Projetos</Link>
         <p>{CATEGORY_LABELS[project.category] ?? project.category}</p>
-        <h1 className={styles.title}>{project.title}</h1>
+        <h1 className={styles.title}><InlineEdit path={`projects.${projects.indexOf(project)}.title`} value={project.title} /></h1>
       </header>
       {heroImage && <div className={styles.imageCardFull}><Image src={heroImage} alt={project.title} fill priority sizes="100vw" className={styles.galleryImage} /></div>}
       <section className={styles.contentSplit}>
-        <div className={styles.description}><p>{project.description}</p></div>
+        <div className={styles.description}><p><InlineEdit path={`projects.${projects.indexOf(project)}.description`} value={project.description} multiline /></p></div>
         <dl className={styles.sidebar}>
           <div><dt>Tipologia</dt><dd>{CATEGORY_LABELS[project.category] ?? project.category}</dd></div>
-          <div><dt>Localização</dt><dd>{project.location}</dd></div>
-          <div><dt>Ano</dt><dd>{project.year}</dd></div>
+          <div><dt>Localização</dt><dd><InlineEdit path={`projects.${projects.indexOf(project)}.location`} value={project.location} /></dd></div>
+          <div><dt>Ano</dt><dd><InlineEdit path={`projects.${projects.indexOf(project)}.year`} value={project.year} /></dd></div>
         </dl>
       </section>
       {detailImages.length > 0 && <section className={styles.detailImagesRow}>

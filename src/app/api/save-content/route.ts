@@ -52,3 +52,22 @@ export async function POST(request: Request) {
   if (!savedRow) return NextResponse.json({ success: false, message: 'Supabase did not confirm the save.' }, { status: 500 });
   return NextResponse.json({ success: true, message: 'Content saved to Supabase.', updatedAt: savedRow.updated_at });
 }
+
+export async function PATCH(request: Request) {
+  const client = await getAuthenticatedClient();
+  if (!client) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+  const body = await request.json() as { path?: string; value?: unknown };
+  if (!body.path || !/^(general|contact)(\.[a-zA-Z]+|\.bio\.\d+)$|^projects\.\d+\.(title|slug|category|year|location|description)$/.test(body.path)) {
+    return NextResponse.json({ success: false, message: 'Invalid content path.' }, { status: 400 });
+  }
+  const { data: row, error: loadError } = await client.from('portfolio_content').select('content').eq('id', 1).single();
+  if (loadError || !row) return NextResponse.json({ success: false, message: loadError?.message ?? 'Portfolio not found.' }, { status: 500 });
+  const content = row.content as PortfolioData;
+  const parts = body.path.split('.');
+  let target: unknown = content;
+  for (const part of parts.slice(0, -1)) target = (target as Record<string, unknown>)[part];
+  (target as Record<string, unknown>)[parts.at(-1)!] = body.value;
+  const { error: saveError } = await client.from('portfolio_content').update({ content, updated_at: new Date().toISOString() }).eq('id', 1);
+  if (saveError) return NextResponse.json({ success: false, message: saveError.message }, { status: 500 });
+  return NextResponse.json({ success: true });
+}
