@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
+import styles from './InlineEdit.module.css';
 
 export default function InlineEdit({ path, value, multiline = false }: { path: string; value: string; multiline?: boolean }) {
   const [authorized, setAuthorized] = useState(false);
@@ -17,12 +18,18 @@ export default function InlineEdit({ path, value, multiline = false }: { path: s
   }, []);
   useEffect(() => { setDraft(value); setSavedValue(value); }, [value]);
   if (!authorized) return <>{savedValue}</>;
-  if (!editing) return <span>{savedValue} <button type="button" className="inline-edit-button" onClick={() => setEditing(true)}>Edit</button></span>;
+  if (!editing) return <span className={styles.inline}><span>{savedValue}</span> <button type="button" className={styles.action} onClick={() => setEditing(true)}>Edit</button></span>;
   const Field = multiline ? 'textarea' : 'input';
-  return <span><Field value={draft} onChange={(event) => setDraft(event.target.value)} />{draft !== savedValue && <button type="button" className="inline-edit-button" onClick={async () => {
-    const response = await fetch('/api/save-content', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, value: draft }) });
-    const result = await response.json();
-    setStatus(result.success ? 'Guardado' : result.message ?? 'Falha ao guardar');
-    if (result.success) { setSavedValue(draft); setEditing(false); }
+  return <span className={styles.inline}><Field className={multiline ? styles.multiline : styles.field} value={draft} onChange={(event) => setDraft(event.target.value)} style={multiline ? undefined : { width: `${Math.max(8, draft.length + 1)}ch` }} />{draft !== savedValue && <button type="button" className={styles.action} onClick={async () => {
+    try {
+      const response = await fetch('/api/save-content', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path, value: draft }) });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error(result.message ?? 'Could not save this change.');
+      setSavedValue(draft);
+      setEditing(false);
+      setStatus('Saved');
+    } catch (error) {
+      setStatus(error instanceof Error ? error.message : 'Could not save this change.');
+    }
   }}>Save</button>} {status && <small role="status">{status}</small>}</span>;
 }

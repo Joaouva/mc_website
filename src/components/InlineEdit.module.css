@@ -1,0 +1,6 @@
+.inline { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: .35rem; }
+.field, .multiline { max-width: 100%; padding: 0 .2rem; border: 1px solid currentColor; border-radius: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; line-height: inherit; }
+.field { min-width: 8ch; }
+.multiline { display: block; min-width: min(30ch, 100%); min-height: 4em; resize: vertical; }
+.action { padding: .25rem .55rem; border: 1px solid #111; border-radius: 0; background: #111; color: #fff; font: inherit; font-size: .72em; cursor: pointer; }
+.action:hover { background: #333; }

@@ -1,0 +1,9 @@
+.gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.photo { position: relative; min-height: 18rem; background: var(--site-paper); }
+.photo img { object-fit: cover; }
+.controls { position: absolute; z-index: 1; inset: auto 0 0; display: flex; flex-wrap: wrap; gap: .4rem; padding: .6rem; background: rgba(255,255,255,.92); }
+.controls input { flex: 1 1 100%; min-width: 0; padding: .45rem; border: 1px solid var(--site-rule); background: white; font: inherit; }
+.controls button, .add { padding: .45rem .7rem; border: 1px solid #111; background: #111; color: white; font: inherit; cursor: pointer; }
+.controls button:disabled, .add:disabled { opacity: .5; }
+.add { align-self: start; }
+@media (max-width: 650px) { .gallery { grid-template-columns: 1fr; } }
