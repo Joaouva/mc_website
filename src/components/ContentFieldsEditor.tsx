@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import Image from 'next/image';
+import ImageUploader from './ImageUploader';
 import styles from './ContentFieldsEditor.module.css';
 
 export interface EditableField { path: string; label: string; value: string; multiline?: boolean; }
@@ -15,6 +16,7 @@ export default function ContentFieldsEditor({ fields, photos, startEditing = fal
   const [editing, setEditing] = useState(startEditing);
   const [drafts, setDrafts] = useState(fields.map(({ value }) => value));
   const [status, setStatus] = useState('');
+  const [uploading, setUploading] = useState(false);
   const [photoDrafts, setPhotoDrafts] = useState(photos?.values ?? []);
   useEffect(() => {
     createClient().auth.getUser().then(({ data }) => setAuthorized(Boolean(data.user)));
@@ -46,8 +48,8 @@ export default function ContentFieldsEditor({ fields, photos, startEditing = fal
       const Tag = field.multiline ? 'textarea' : 'input';
       return <label className={styles.field} key={field.path}><span>{field.label}</span><Tag value={drafts[index]} onChange={(event) => setDrafts((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} /></label>;
     }) : <button className={styles.edit} type="button" onClick={() => { setDrafts(fields.map(({ value }) => value)); setPhotoDrafts(photos?.values ?? []); setEditing(true); }}>Edit</button>}
-    {editing && photos && <fieldset className={styles.photoFields}><legend>Project photos</legend>{photoDrafts.map((photo, index) => <div key={index}><input aria-label={`Photo ${index + 1} URL`} value={photo} onChange={(event) => setPhotoDrafts((current) => current.map((item, photoIndex) => photoIndex === index ? event.target.value : item))} /><button type="button" onClick={() => setPhotoDrafts((current) => current.filter((_, photoIndex) => photoIndex !== index))}>Remove</button></div>)}<button type="button" onClick={() => setPhotoDrafts((current) => [...current, ''])}>Add photo</button></fieldset>}
-    {editing && <div className={styles.actions}><button className={styles.edit} type="button" onClick={save}>Save changes</button><button type="button" onClick={cancel}>Cancel</button></div>}
+    {editing && photos && <fieldset className={styles.photoFields}><legend>Project photos</legend><ImageUploader onBusy={setUploading} onUploaded={urls => setPhotoDrafts(current => [...current.filter(Boolean), ...urls])} />{photoDrafts.map((photo, index) => <div key={index}><input aria-label={`Photo ${index + 1} URL`} value={photo} onChange={(event) => setPhotoDrafts((current) => current.map((item, photoIndex) => photoIndex === index ? event.target.value : item))} /><button type="button" onClick={() => setPhotoDrafts((current) => current.filter((_, photoIndex) => photoIndex !== index))}>Remove</button></div>)}</fieldset>}
+    {editing && <div className={styles.actions}><button className={styles.edit} type="button" disabled={uploading || status === 'Saving…'} onClick={save}>Save changes</button><button type="button" disabled={uploading || status === 'Saving…'} onClick={cancel}>Cancel</button></div>}
     {status && <p role="status">{status}</p>}
   </section>;
 }
