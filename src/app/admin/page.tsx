@@ -99,7 +99,7 @@ export default function AdminPage() {
   };
 
   // Selected Project fields updates
-  const handleProjectFieldChange = (index: number, key: keyof Project, value: any) => {
+  const handleProjectFieldChange = <K extends keyof Project>(index: number, key: K, value: Project[K]) => {
     setData(prev => {
       const updatedProjects = [...prev.projects];
       updatedProjects[index] = {
@@ -234,7 +234,7 @@ export default function AdminPage() {
             <div className={styles.successModalIcon}>✓</div>
             <h2 className="serif-title">Alterações Guardadas!</h2>
             <p>
-              'As alterações foram guardadas no CMS e já estão disponíveis para o site.'
+              &apos;As alterações foram guardadas no CMS e já estão disponíveis para o site.&apos;
             </p>
             <div style={{ display: 'flex', gap: '16px', justifyContent: 'center' }}>
               <button onClick={() => setShowSuccessModal(false)} className="btn-minimal" style={{ fontSize: '0.8rem' }}>
