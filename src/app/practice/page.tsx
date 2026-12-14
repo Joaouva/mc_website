@@ -2,7 +2,7 @@ import Image from 'next/image';
 import styles from './practice.module.css';
 import { getPortfolioData } from '@/lib/portfolio';
 import { withBasePath } from '@/lib/basePath';
-import ContentFieldsEditor from '@/components/ContentFieldsEditor';
+import InlineEdit from '@/components/InlineEdit';
 
 export const metadata = {
   title: 'About',
@@ -26,7 +26,7 @@ export default async function PracticePage() {
           <div className={styles.imageInnerWrapper}>
             <Image
               src={withBasePath(general.profileImage)}
-              alt={general.name}
+              alt=<InlineEdit path="general.name" value={general.name} />
               fill
               className={styles.profileImage}
               sizes="(max-width: 768px) 320px, 320px"
@@ -37,11 +37,6 @@ export default async function PracticePage() {
 
         {/* Biography texts */}
         <div className={styles.bioContent}>
-          <ContentFieldsEditor fields={[
-            { path: 'general.name', label: 'Architect name', value: general.name },
-            { path: 'general.profileImage', label: 'Profile photo URL', value: general.profileImage },
-            ...general.bio.map((value, index) => ({ path: `general.bio.${index}`, label: `Biography paragraph ${index + 1}`, value, multiline: true }))
-          ]} />
           <p style={{ fontSize: '0.75rem', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--site-muted)', marginBottom: '-16px' }}>
             About the Architect
           </p>
@@ -51,13 +46,13 @@ export default async function PracticePage() {
           
           {/* Highlighted core introductory text */}
           <p className={styles.bioHighlight}>
-            {bioHighlight}
+            <InlineEdit path="general.bio.0" value={bioHighlight} multiline />
           </p>
 
           {/* Core biography body lines */}
           {bioBody.map((paragraph, index) => (
             <p key={index}>
-              {paragraph}
+              <InlineEdit path={`general.bio.${index+1}`} value={paragraph} multiline />
             </p>
           ))}
         </div>
