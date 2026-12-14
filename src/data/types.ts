@@ -1,6 +1,7 @@
 export interface GeneralInfo {
   name: string;
   title: string;
+  description: string;
   studioName: string;
   logoUrl: string;
   profileImage: string;
@@ -40,6 +41,10 @@ export interface PortfolioData {
   contact: ContactInfo;
   projects: Project[];
   team: TeamMember[];
+  home: { heroImage: string; heroKicker: string; heroTitle: string; heroLink: string; introCaption: string; statementKicker: string; statementTitle: string; statementLink: string; projectsTitle: string; projectsLink: string };
+  curriculum: Array<{ title: string; period: string; description: string }>;
+  footer: { monogram: string; projectsLabel: string; aboutLabel: string; contactLabel: string; location: string; rights: string };
+  navigation: { projects: string; about: string; team: string; contact: string };
 }
 export type ProjectCategory = 'residential' | 'interior' | 'urban';
 export const CATEGORY_LABELS: Record<string, string> = {

@@ -3,8 +3,9 @@ import localFont from 'next/font/local';
 import Link from 'next/link';
 import './globals.css';
 import Navbar from '@/components/Navbar';
-import fallbackContent from '@/data/portfolio.json';
 import { getPortfolioData } from '@/lib/portfolio';
+import { CMSProvider } from '@/components/CMSProvider';
+import InlineEdit from '@/components/InlineEdit';
 
 // CMS content is read through the Supabase client, which Next.js cannot infer
 // as dynamic data. Render on each request so published edits appear immediately.
@@ -17,16 +18,17 @@ const helveticaCondensed = localFont({
   weight: '400',
 });
 
-export const metadata: Metadata = {
-  title: { default: `${fallbackContent.general.name} | ${fallbackContent.general.title}`, template: `%s | ${fallbackContent.general.name}` },
-  description: 'Portfolio of Manuel Cruchinho (MCA) - Minimalist Architecture, Sustainable Design, & Space Planning in Lisbon, Portugal.',
-  keywords: ['Architecture', 'Manuel Cruchinho', 'Lisbon Architect', 'Minimalist Design', 'Sustainable Architecture', 'MCA', 'Interior Design'],
-  authors: [{ name: 'Manuel Cruchinho' }],
-  creator: 'Manuel Cruchinho',
-  icons: {
-    icon: '/favicon.ico'
-  }
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { general } = await getPortfolioData();
+  return {
+    title: { default: `${general.name} | ${general.title}`, template: `%s | ${general.name}` },
+    description: general.description,
+    keywords: ['Architecture', general.name, 'Lisbon Architect', 'Minimalist Design', 'Sustainable Architecture', general.studioName, 'Interior Design'],
+    authors: [{ name: general.name }],
+    creator: general.name,
+    icons: { icon: '/favicon.ico' },
+  };
+}
 
 export default async function RootLayout({
   children,
@@ -39,8 +41,9 @@ export default async function RootLayout({
   return (
     <html lang="en" className={helveticaCondensed.variable}>
       <body className="watercolor-bg">
+        <CMSProvider>
         {/* Navigation Bar */}
-          <Navbar contact={portfolio.contact} />
+          <Navbar contact={portfolio.contact} general={portfolio.general} monogram={portfolio.footer.monogram} navigation={portfolio.navigation} />
 
         {/* Core Layout Main Wrapper */}
         <main className="main-content">
@@ -66,7 +69,7 @@ export default async function RootLayout({
               fontSize: '1rem',
               fontWeight: 500
             }}>
-              MC
+              <InlineEdit path="footer.monogram" value={portfolio.footer.monogram} />
             </div>
 
             {/* Navigation links in footer */}
@@ -77,9 +80,9 @@ export default async function RootLayout({
               letterSpacing: '0.15em',
               textTransform: 'uppercase'
             }}>
-              <Link href="/projects" style={{ opacity: 0.6 }}>Projects</Link>
-              <Link href="/practice" style={{ opacity: 0.6 }}>About Me</Link>
-              <Link href="/contact" style={{ opacity: 0.6 }}>Contact</Link>
+              <Link href="/projects" style={{ opacity: 0.6 }}><InlineEdit path="footer.projectsLabel" value={portfolio.footer.projectsLabel} /></Link>
+              <Link href="/practice" style={{ opacity: 0.6 }}><InlineEdit path="footer.aboutLabel" value={portfolio.footer.aboutLabel} /></Link>
+              <Link href="/contact" style={{ opacity: 0.6 }}><InlineEdit path="footer.contactLabel" value={portfolio.footer.contactLabel} /></Link>
             </div>
 
             {/* Copyright & Location */}
@@ -90,13 +93,14 @@ export default async function RootLayout({
               color: 'var(--site-muted)',
               lineHeight: '1.8'
             }}>
-              <p>© {currentYear} {portfolio.general.studioName}. All rights reserved.</p>
+              <p>© {currentYear} {portfolio.general.studioName}. <InlineEdit path="footer.rights" value={portfolio.footer.rights} /></p>
               <p style={{ marginTop: '4px', fontSize: '0.65rem', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                Lisbon, Portugal
+                <InlineEdit path="footer.location" value={portfolio.footer.location} />
               </p>
             </div>
           </div>
         </footer>
+        </CMSProvider>
       </body>
     </html>
   );

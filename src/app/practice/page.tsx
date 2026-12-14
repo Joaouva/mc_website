@@ -1,8 +1,7 @@
-import Image from 'next/image';
 import styles from './practice.module.css';
 import { getPortfolioData } from '@/lib/portfolio';
-import { withBasePath } from '@/lib/basePath';
-import ContentFieldsEditor from '@/components/ContentFieldsEditor';
+import InlineEdit from '@/components/InlineEdit';
+import ImageFieldEditor from '@/components/ImageFieldEditor';
 
 export const metadata = {
   title: 'About',
@@ -10,7 +9,8 @@ export const metadata = {
 };
 
 export default async function PracticePage() {
-  const { general } = await getPortfolioData();
+  const portfolio = await getPortfolioData();
+  const { general } = portfolio;
 
   // Segment bio array blocks: first block for highlight, next blocks for details
   const bioHighlight = general.bio[0];
@@ -24,40 +24,28 @@ export default async function PracticePage() {
         <div className={styles.imageOuterWrapper}>
           <div className={styles.watercolorHalo}></div>
           <div className={styles.imageInnerWrapper}>
-            <Image
-              src={withBasePath(general.profileImage)}
-              alt={general.name}
-              fill
-              className={styles.profileImage}
-              sizes="(max-width: 768px) 320px, 320px"
-              priority
-            />
+            <ImageFieldEditor path="general.profileImage" value={general.profileImage} alt={general.name} imageClassName={styles.profileImage} sizes="(max-width: 768px) 320px, 320px" priority />
           </div>
         </div>
 
         {/* Biography texts */}
         <div className={styles.bioContent}>
-          <ContentFieldsEditor fields={[
-            { path: 'general.name', label: 'Architect name', value: general.name },
-            { path: 'general.profileImage', label: 'Profile photo URL', value: general.profileImage },
-            ...general.bio.map((value, index) => ({ path: `general.bio.${index}`, label: `Biography paragraph ${index + 1}`, value, multiline: true }))
-          ]} />
           <p style={{ fontSize: '0.75rem', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--site-muted)', marginBottom: '-16px' }}>
             About the Architect
           </p>
           <h1 className="serif-title" style={{ fontSize: '3rem', color: 'var(--site-ink)' }}>
-            {general.name}
+            <InlineEdit path="general.name" value={general.name} />
           </h1>
           
           {/* Highlighted core introductory text */}
           <p className={styles.bioHighlight}>
-            {bioHighlight}
+            <InlineEdit path="general.bio.0" value={bioHighlight} multiline />
           </p>
 
           {/* Core biography body lines */}
           {bioBody.map((paragraph, index) => (
             <p key={index}>
-              {paragraph}
+              <InlineEdit path={`general.bio.${index+1}`} value={paragraph} multiline />
             </p>
           ))}
         </div>
@@ -72,30 +60,30 @@ export default async function PracticePage() {
             {/* Timeline Item 1 */}
             <div className="timeline-item">
               <div className="timeline-dot"></div>
-              <h3 className={styles.timelineTitle}>Fundou MCA — Manuel Cruchinho Arquitectos</h3>
-              <p className={styles.timelinePeriod}>2022 — Present</p>
+              <h3 className={styles.timelineTitle}><InlineEdit path="curriculum.0.title" value={portfolio.curriculum[0].title} /></h3>
+              <p className={styles.timelinePeriod}><InlineEdit path="curriculum.0.period" value={portfolio.curriculum[0].period} /></p>
               <p className={styles.timelineDesc}>
-                Estabelecimento de prática independente de arquitetura em Lisboa, com especial enfoque em habitação minimalista, reabilitação urbana e desenvolvimento de projetos orientados para a sustentabilidade ecológica.
+                <InlineEdit path="curriculum.0.description" value={portfolio.curriculum[0].description} multiline />
               </p>
             </div>
 
             {/* Timeline Item 2 */}
             <div className="timeline-item">
               <div className="timeline-dot"></div>
-              <h3 className={styles.timelineTitle}>Arquiteto Coordenador — Atelier SalaSul</h3>
-              <p className={styles.timelinePeriod}>2014 — 2022</p>
+              <h3 className={styles.timelineTitle}><InlineEdit path="curriculum.1.title" value={portfolio.curriculum[1].title} /></h3>
+              <p className={styles.timelinePeriod}><InlineEdit path="curriculum.1.period" value={portfolio.curriculum[1].period} /></p>
               <p className={styles.timelineDesc}>
-                Liderança no desenvolvimento e coordenação de múltiplos projetos residenciais, turísticos e comerciais. Especialista na reabilitação de edifícios históricos e fiscalização técnica de obras.
+                <InlineEdit path="curriculum.1.description" value={portfolio.curriculum[1].description} multiline />
               </p>
             </div>
 
             {/* Timeline Item 3 */}
             <div className="timeline-item">
               <div className="timeline-dot"></div>
-              <h3 className={styles.timelineTitle}>Mestrado Integrado em Arquitetura — Instituto Superior Técnico</h3>
-              <p className={styles.timelinePeriod}>2009 — 2014</p>
+              <h3 className={styles.timelineTitle}><InlineEdit path="curriculum.2.title" value={portfolio.curriculum[2].title} /></h3>
+              <p className={styles.timelinePeriod}><InlineEdit path="curriculum.2.period" value={portfolio.curriculum[2].period} /></p>
               <p className={styles.timelineDesc}>
-                Formação técnica, geométrica e teórica de alto nível. Dissertação focada em integração urbana histórica, finalizada com distinção.
+                <InlineEdit path="curriculum.2.description" value={portfolio.curriculum[2].description} multiline />
               </p>
             </div>
           </div>

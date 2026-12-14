@@ -1,9 +1,8 @@
-import Image from 'next/image';
 import styles from './team.module.css';
 import { getPortfolioData } from '@/lib/portfolio';
 import { TeamMember } from '@/data/types';
-import { withBasePath } from '@/lib/basePath';
 import TeamMemberEditor from '@/components/TeamMemberEditor';
+import ImageFieldEditor from '@/components/ImageFieldEditor';
 
 export const metadata = {
   title: 'Team',
@@ -28,13 +27,7 @@ export default async function TeamPage() {
             <div key={member.slug} className={styles.card}>
               <div className={styles.imageOuterWrapper}>
                 <div className={styles.imageInnerWrapper}>
-                  <Image
-                    src={withBasePath(member.photo)}
-                    alt={member.name}
-                    fill
-                    className={`${styles.photo} ${!member.active ? styles.photoInactive : ''}`}
-                    sizes="(max-width: 768px) 200px, 220px"
-                  />
+                  <ImageFieldEditor path={`team.${team.indexOf(member)}.photo`} value={member.photo} alt={member.name} imageClassName={`${styles.photo} ${!member.active ? styles.photoInactive : ''}`} sizes="(max-width: 768px) 200px, 220px" />
                 </div>
               </div>
 

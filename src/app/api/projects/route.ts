@@ -15,7 +15,7 @@ export async function POST() {
     },
   });
   const { data: { user } } = await client.auth.getUser();
-  if (!user) return NextResponse.json({ success: false, message: 'Sign in to add a project.' }, { status: 401 });
+  if (user?.app_metadata?.role !== 'admin') return NextResponse.json({ success: false, message: 'An administrator session is required.' }, { status: 401 });
 
   const { data: row, error: loadError } = await client.from('portfolio_content').select('content').eq('id', 1).single();
   if (loadError || !row) return NextResponse.json({ success: false, message: loadError?.message ?? 'Portfolio content not found.' }, { status: 500 });
