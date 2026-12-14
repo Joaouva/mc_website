@@ -283,3 +283,15 @@ a {
   background: var(--accent-terracotta);
   border: 1px solid var(--bg-sand);
 }
+
+.inline-edit-button {
+  margin-inline-start: .5rem;
+  padding: .3rem .6rem;
+  border: 1px solid #111;
+  background: #111;
+  color: #fff;
+  font: inherit;
+  font-size: .72rem;
+  cursor: pointer;
+}
+.inline-edit-button:hover { background: #333; }

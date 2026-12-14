@@ -6,6 +6,10 @@ import Navbar from '@/components/Navbar';
 import fallbackContent from '@/data/portfolio.json';
 import { getPortfolioData } from '@/lib/portfolio';
 
+// CMS content is read through the Supabase client, which Next.js cannot infer
+// as dynamic data. Render on each request so published edits appear immediately.
+export const dynamic = 'force-dynamic';
+
 const helveticaCondensed = localFont({
   src: './fonts/HelveticaCondensed-Regular.ttf',
   variable: '--font-helvetica-condensed',
@@ -76,7 +80,6 @@ export default async function RootLayout({
               <Link href="/projects" style={{ opacity: 0.6 }}>Projects</Link>
               <Link href="/practice" style={{ opacity: 0.6 }}>About Me</Link>
               <Link href="/contact" style={{ opacity: 0.6 }}>Contact</Link>
-              <Link href="/admin" style={{ opacity: 0.6 }}>CMS</Link>
             </div>
 
             {/* Copyright & Location */}
