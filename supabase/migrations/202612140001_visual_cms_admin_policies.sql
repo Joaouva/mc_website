@@ -4,6 +4,7 @@
 -- accept this claim from client-controlled user metadata.
 drop policy if exists "Authenticated users can insert portfolio content" on public.portfolio_content;
 drop policy if exists "Authenticated users can update portfolio content" on public.portfolio_content;
+drop policy if exists "Portfolio administrator uploads" on storage.objects;
 
 create policy "CMS admins can insert portfolio content"
   on public.portfolio_content for insert
