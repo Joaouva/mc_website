@@ -354,6 +354,16 @@ export default function AdminPage() {
                 {isFieldDirty('general.profileImage') && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
               </div>
             </div>
+
+            <div className="form-group">
+              <label className="form-label">Site description</label>
+              <textarea
+                value={data.general.description}
+                onChange={(e) => handleGeneralChange('description', e.target.value)}
+                className="form-textarea"
+              />
+              {isFieldDirty('general.description') && <button type="button" className={styles.fieldSaveButton} onClick={saveToDisk} disabled={isSaving || isLoading}>{isSaving ? 'A guardar…' : 'Guardar alteração'}</button>}
+            </div>
           </div>
 
           <div className={styles.formCard}>

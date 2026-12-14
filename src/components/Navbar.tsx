@@ -1,30 +1,23 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import styles from './Navbar.module.css';
-import type { ContactInfo } from '@/data/types';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+import type { ContactInfo, GeneralInfo } from '@/data/types';
+import { useCMS } from './CMSProvider';
+import InlineEdit from './InlineEdit';
 
-export default function Navbar({ contact }: { contact: ContactInfo }) {
+export default function Navbar({ contact, general, monogram, navigation }: { contact: ContactInfo; general: Pick<GeneralInfo, 'name'>; monogram: string; navigation: { projects: string; about: string; team: string; contact: string } }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const { authorized: isAdmin } = useCMS();
   const pathname = usePathname();
 
-  useEffect(() => {
-    if (!isSupabaseConfigured) return;
-    const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => setIsAdmin(Boolean(data.user)));
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setIsAdmin(Boolean(session?.user)));
-    return () => subscription.unsubscribe();
-  }, []);
-
   const navItems = [
-    { label: 'PROJECTS', path: '/projects' },
-    { label: 'ABOUT ME', path: '/practice' },
-    { label: 'TEAM', path: '/team' },
-    { label: 'CONTACT', path: '/contact' }
+    { label: navigation.projects, path: '/projects', contentPath: 'navigation.projects' },
+    { label: navigation.about, path: '/practice', contentPath: 'navigation.about' },
+    { label: navigation.team, path: '/team', contentPath: 'navigation.team' },
+    { label: navigation.contact, path: '/contact', contentPath: 'navigation.contact' }
   ];
 
   return (
@@ -32,8 +25,8 @@ export default function Navbar({ contact }: { contact: ContactInfo }) {
       <div className={styles.navbar}>
         {/* Brand Logo / Monogram */}
         <Link href="/" className={styles.logoContainer} onClick={() => setIsOpen(false)}>
-          <span className={styles.logoLogo}>MC</span>
-          <span className={styles.logoName}>Manuel Cruchinho</span>
+          <span className={styles.logoLogo}><InlineEdit path="footer.monogram" value={monogram} /></span>
+          <span className={styles.logoName}><InlineEdit path="general.name" value={general.name} /></span>
         </Link>
         {isAdmin && <Link href="/admin" className={styles.adminButton}>Admin</Link>}
 
@@ -47,7 +40,7 @@ export default function Navbar({ contact }: { contact: ContactInfo }) {
                 href={item.path}
                 className={`${styles.navLink} ${isActive ? styles.activeLink : ''}`}
               >
-                {item.label}
+                <InlineEdit path={item.contentPath} value={item.label} />
               </Link>
             );
           })}
@@ -114,7 +107,7 @@ export default function Navbar({ contact }: { contact: ContactInfo }) {
                 className={`${styles.mobileLink} ${isActive ? styles.mobileActive : ''}`}
                 onClick={() => setIsOpen(false)}
               >
-                {item.label}
+                <InlineEdit path={item.contentPath} value={item.label} />
               </Link>
             );
           })}

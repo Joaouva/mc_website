@@ -1,22 +1,15 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
-import { createClient } from '@/lib/supabase/client';
+import { useState } from 'react';
 import styles from './ProjectPhotosEditor.module.css';
+import { useCMS } from './CMSProvider';
 
 export default function ProjectPhotosEditor({ projectIndex, initialPhotos, title }: { projectIndex: number; initialPhotos: string[]; title: string }) {
   const [photos, setPhotos] = useState(initialPhotos);
-  const [authorized, setAuthorized] = useState(false);
+  const { authorized } = useCMS();
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    const client = createClient();
-    client.auth.getUser().then(({ data }) => setAuthorized(Boolean(data.user)));
-    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => setAuthorized(Boolean(session?.user)));
-    return () => subscription.unsubscribe();
-  }, []);
-  useEffect(() => setPhotos(initialPhotos), [initialPhotos]);
 
   const save = async (nextPhotos: string[]) => {
     setBusy(true);

@@ -2,6 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import type { PortfolioData } from '@/data/types';
+import { normalizePortfolioContent } from '@/lib/portfolio';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -16,7 +17,7 @@ async function getAuthenticatedClient() {
     },
   });
   const { data: { user } } = await client.auth.getUser();
-  return user ? client : null;
+  return user?.app_metadata?.role === 'admin' ? client : null;
 }
 
 export async function GET() {
@@ -25,7 +26,7 @@ export async function GET() {
 
   const { data, error } = await client.from('portfolio_content').select('content').eq('id', 1).maybeSingle();
   if (error) return NextResponse.json({ error: `Could not load saved content: ${error.message}` }, { status: 500 });
-  return NextResponse.json({ content: data?.content ?? null });
+  return NextResponse.json({ content: data?.content ? normalizePortfolioContent(data.content) : null });
 }
 
 export async function POST(request: Request) {
@@ -56,18 +57,37 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const client = await getAuthenticatedClient();
   if (!client) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
-  const body = await request.json() as { path?: string; value?: unknown };
-  if (!body.path || !/^(general|contact)(\.[a-zA-Z]+|\.bio\.\d+)$|^projects\.\d+\.(title|slug|category|year|location|description|images)$|^team\.\d+\.(name|role|bio|active)$/.test(body.path)) {
-    return NextResponse.json({ success: false, message: 'Invalid content path.' }, { status: 400 });
+  const allowedPath = /^(general\.(name|title|description|studioName|logoUrl|profileImage)|general\.bio\.\d+|contact\.(email|phone|address|instagram|linkedin)|home\.(heroImage|heroKicker|heroTitle|heroLink|introCaption|statementKicker|statementTitle|statementLink|projectsTitle|projectsLink)|footer\.(monogram|projectsLabel|aboutLabel|contactLabel|location|rights)|navigation\.(projects|about|team|contact)|curriculum\.\d+\.(title|period|description)|projects\.\d+\.(title|slug|category|year|location|description|tags|images)|team\.\d+\.(name|role|bio|active|photo))$/;
+  let updates: Array<{ path: string; value: unknown }>;
+  try {
+    const body = await request.json() as { path?: string; value?: unknown; updates?: Array<{ path?: string; value?: unknown }> };
+    updates = Array.isArray(body.updates)
+      ? body.updates.filter((update): update is { path: string; value: unknown } => typeof update.path === 'string').map(({ path, value }) => ({ path, value }))
+      : body.path ? [{ path: body.path, value: body.value }] : [];
+  } catch {
+    return NextResponse.json({ success: false, message: 'Invalid JSON payload.' }, { status: 400 });
   }
-  const { data: row, error: loadError } = await client.from('portfolio_content').select('content').eq('id', 1).single();
+  if (!updates.length || updates.length > 100 || updates.some(({ path }) => !allowedPath.test(path))) {
+    return NextResponse.json({ success: false, message: 'Invalid content update.' }, { status: 400 });
+  }
+  const { data: row, error: loadError } = await client.from('portfolio_content').select('content, updated_at').eq('id', 1).single();
   if (loadError || !row) return NextResponse.json({ success: false, message: loadError?.message ?? 'Portfolio not found.' }, { status: 500 });
-  const content = row.content as PortfolioData;
-  const parts = body.path.split('.');
-  let target: unknown = content;
-  for (const part of parts.slice(0, -1)) target = (target as Record<string, unknown>)[part];
-  (target as Record<string, unknown>)[parts.at(-1)!] = body.value;
-  const { error: saveError } = await client.from('portfolio_content').update({ content, updated_at: new Date().toISOString() }).eq('id', 1);
+  const content = structuredClone(normalizePortfolioContent(row.content));
+  for (const { path, value } of updates) {
+    const parts = path.split('.');
+    let target: unknown = content;
+    for (const part of parts.slice(0, -1)) {
+      if (Array.isArray(target)) target = target[Number(part)];
+      else if (target && typeof target === 'object') target = (target as Record<string, unknown>)[part];
+      else target = undefined;
+    }
+    if (!target || typeof target !== 'object' || !(parts.at(-1)! in target)) {
+      return NextResponse.json({ success: false, message: `Content field not found: ${path}` }, { status: 400 });
+    }
+    (target as Record<string, unknown>)[parts.at(-1)!] = value;
+  }
+  const { data: savedRow, error: saveError } = await client.from('portfolio_content').update({ content, updated_at: new Date().toISOString() }).eq('id', 1).eq('updated_at', row.updated_at).select('id').maybeSingle();
   if (saveError) return NextResponse.json({ success: false, message: saveError.message }, { status: 500 });
+  if (!savedRow) return NextResponse.json({ success: false, message: 'Content changed in another session. Reload and try again.' }, { status: 409 });
   return NextResponse.json({ success: true });
 }

@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    // ShipStudio's local plugin bundle is not application source.
+    ".shipstudio/**",
     "next-env.d.ts",
   ]),
 ]);
