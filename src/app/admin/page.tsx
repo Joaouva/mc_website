@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import styles from './admin.module.css';
+import AccountSettings from './AccountSettings';
 import portfolioData from '@/data/portfolio.json';
 import { PortfolioData, Project, GeneralInfo, ContactInfo } from '@/data/types';
 import { createClient } from '@/lib/supabase/client';
@@ -15,7 +16,7 @@ export default function AdminPage() {
   const [savedData, setSavedData] = useState<PortfolioData>(portfolioData as PortfolioData);
 
   // 3. UI Active States
-  const [activeTab, setActiveTab] = useState<'general' | 'bio' | 'projects'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'bio' | 'projects' | 'account'>('general');
   const [selectedProjectIndex, setSelectedProjectIndex] = useState<number>(0);
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState<{ success: boolean; message: string } | null>(null);
@@ -296,7 +297,9 @@ export default function AdminPage() {
         >
           Projects Portfolio
         </button>
+        <button type="button" onClick={() => setActiveTab('account')} className={`${styles.tabBtn} ${activeTab === 'account' ? styles.activeTabBtn : ''}`}>Account</button>
       </nav>
+      {activeTab === 'account' && <AccountSettings />}
 
       {/* 1. GENERAL & CONTACT INFO TAB PANEL */}
       {activeTab === 'general' && (
