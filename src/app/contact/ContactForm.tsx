@@ -3,6 +3,7 @@
 import { useState, FormEvent } from 'react';
 import styles from './contact.module.css';
 import type { ContactInfo } from '@/data/types';
+import ContentFieldsEditor from '@/components/ContentFieldsEditor';
 
 export default function ContactForm({ contact }: { contact: ContactInfo }) {
 
@@ -40,6 +41,13 @@ export default function ContactForm({ contact }: { contact: ContactInfo }) {
       <div className={styles.grid}>
         {/* Left Side: Contact Information Details */}
         <div className={styles.infoColumn}>
+          <ContentFieldsEditor fields={[
+            { path: 'contact.email', label: 'Contact email', value: contact.email },
+            { path: 'contact.phone', label: 'Studio telephone', value: contact.phone },
+            { path: 'contact.address', label: 'Studio address', value: contact.address, multiline: true },
+            { path: 'contact.instagram', label: 'Instagram URL', value: contact.instagram },
+            { path: 'contact.linkedin', label: 'LinkedIn URL', value: contact.linkedin }
+          ]} />
           {/* Email Info */}
           <div className={styles.infoSection}>
             <h2>Email</h2>
@@ -52,11 +60,7 @@ export default function ContactForm({ contact }: { contact: ContactInfo }) {
           <div className={styles.infoSection}>
             <h2>Lisbon Studio</h2>
             <p className={styles.addressText}>
-              {contact.address.split('\n').map((line, index) => (
-                <span key={index} style={{ display: 'block' }}>
-                  {line}
-                </span>
-              ))}
+              {contact.address.split('\n').map((line, index) => <span key={index} style={{ display: 'block' }}>{line}</span>)}
             </p>
           </div>
 
