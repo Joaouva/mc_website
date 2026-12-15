@@ -30,7 +30,7 @@ export default async function ProjectDetailPage({ params, searchParams }: Props)
   const path = `projects.${projectIndex}`;
 
   return (
-    <SectionEditor id={`project-${project.slug}`} startEditing={isNewProject || edit === '1'}
+    <SectionEditor id={`project-${project.slug}`} floatingEdit floatingActions startEditing={isNewProject || edit === '1'}
       closeHref={edit === '1' ? `/projects/${encodeURIComponent(project.slug)}` : undefined} fields={[
       { path: `${path}.title`, label: 'Project title', value: project.title },
       { path: `${path}.description`, label: 'Description', value: project.description, type: 'multiline' },

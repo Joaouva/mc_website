@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
 type CMSContextValue = {
@@ -15,9 +16,16 @@ type CMSContextValue = {
 const CMSContext = createContext<CMSContextValue | null>(null);
 
 export function CMSProvider({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   const [authorized, setAuthorized] = useState(false);
   const [ready, setReady] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingPath, setEditingPath] = useState(pathname);
+
+  if (editingPath !== pathname) {
+    setEditingPath(pathname);
+    setEditingId(null);
+  }
 
   useEffect(() => {
     const client = createClient();

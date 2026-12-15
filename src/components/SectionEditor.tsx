@@ -26,6 +26,8 @@ type SectionEditorProps = {
   allowTeamMembers?: boolean;
   inlineControl?: boolean;
   closeHref?: string;
+  floatingEdit?: boolean;
+  floatingActions?: boolean;
   projectSelection?: { path: string; values: string[]; options: Array<{ slug: string; title: string }> };
 };
 
@@ -39,7 +41,7 @@ export function SectionEditControl() {
   </div>;
 }
 
-export default function SectionEditor({ id, fields, photos, children, startEditing = false, className, allowTeamMembers = false, inlineControl = false, projectSelection, closeHref }: SectionEditorProps) {
+export default function SectionEditor({ id, fields, photos, children, startEditing = false, className, allowTeamMembers = false, inlineControl = false, projectSelection, closeHref, floatingEdit = false, floatingActions = false }: SectionEditorProps) {
   const router = useRouter();
   const { authorized, editingId, beginEditing, endEditing } = useCMS();
   const sectionId = `section:${id}`;
@@ -59,7 +61,8 @@ export default function SectionEditor({ id, fields, photos, children, startEditi
   useEffect(() => {
     if (!authorized || !startEditing || autoStarted.current || editingId || !beginEditing(sectionId)) return;
     autoStarted.current = true;
-  }, [authorized, startEditing, editingId, beginEditing, sectionId]);
+    if (closeHref) router.replace(closeHref, { scroll: false });
+  }, [authorized, startEditing, editingId, beginEditing, sectionId, closeHref, router]);
 
   function begin() {
     if (!beginEditing(sectionId)) return;
@@ -161,13 +164,14 @@ export default function SectionEditor({ id, fields, photos, children, startEditi
           }} /> {project.title}
         </label>)}
       </fieldset>}
-      <div className={styles.actions}>
+      <div className={`${styles.actions} ${floatingActions ? styles.floatingActions : ''}`}>
         <button type="button" disabled={busy || uploading} onClick={() => void save()}>{busy ? 'Saving…' : 'Save'}</button>
         <button type="button" disabled={busy || uploading} onClick={cancel}>Cancel</button>
+        {floatingActions && error && <p className={styles.floatingError} role="alert">{error}</p>}
       </div>
-      {error && <p role="alert">{error}</p>}
+      {!floatingActions && error && <p role="alert">{error}</p>}
     </div> : <>
-      {!inlineControl && <div className={styles.controls}><button type="button" disabled={Boolean(editingId)} onClick={begin}>Edit</button></div>}
+      {!inlineControl && <div className={`${styles.controls} ${floatingEdit ? styles.floatingEdit : ''}`}><button type="button" disabled={Boolean(editingId)} onClick={begin}>Edit</button></div>}
       <SectionControlContext.Provider value={{ begin, disabled: Boolean(editingId) }}>{children}</SectionControlContext.Provider>
     </>}
   </div>;
