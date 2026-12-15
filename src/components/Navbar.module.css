@@ -3,12 +3,15 @@
 .logoContainer { display: flex; align-items: center; gap: .55rem; color: var(--site-ink); text-decoration: none; }
 .logoLogo { font-size: 1.35rem; font-weight: 500; letter-spacing: -.09em; }
 .logoName { font-size: .75rem; color: var(--site-muted); }
-.adminButton { display: inline-flex; align-self: flex-start; margin-top: .75rem; padding: .5rem .85rem; background: #111; color: #fff; font-size: .75rem; text-decoration: none; }
-.adminButton:hover { background: #333; }
-.adminButton, .adminButton:hover { color: #fff; }
+.adminButton { padding: .3rem .65rem; background: #111; color: #fff; text-decoration: none; }
+.adminButton:hover, .adminButton:focus-visible { background: #333; color: #fff; }
+.adminButton::before { display: none; }
 .desktopNav { display: flex; flex-direction: column; align-items: flex-start; gap: .3rem; margin-top: auto; margin-bottom: auto; }
 .navLink { position: relative; padding: .3rem 0; color: var(--site-muted); font-size: .875rem; text-decoration: none; transition: color .25s ease, transform .25s ease; }
 .navLink:hover, .activeLink { color: var(--site-ink); transform: translateX(.25rem); }
+.navLink.adminButton { padding: .3rem .65rem; }
+.navLink.adminButton, .navLink.adminButton:hover, .navLink.adminButton:focus-visible { color: #fff; }
+.mobileLink.adminButton { color: #fff; }
 .navLink::before { content: ''; display: inline-block; width: 0; border-top: 1px solid currentColor; vertical-align: middle; margin-right: 0; transition: width .25s ease, margin-right .25s ease; }
 .activeLink::before, .navLink:hover::before { width: 1rem; margin-right: .45rem; }
 .socialDivider { width: 1.5rem; height: 1px; margin: .8rem 0 .35rem; background: var(--site-rule); }
@@ -16,3 +19,11 @@
 .socialLink { color: var(--site-muted); line-height: 1; }
 .hamburger, .mobileDrawer { display: none; }
 @media (max-width: 768px) { .header { right: 0; width: auto; height: var(--header-height); border-right: 0; border-bottom: 1px solid var(--site-rule); } .navbar { flex-direction: row; align-items: center; justify-content: space-between; padding: 0 var(--space-page); } .desktopNav { display: none; } .hamburger { display: flex; flex-direction: column; justify-content: space-between; width: 1.5rem; height: 1rem; border: 0; padding: 0; background: transparent; cursor: pointer; z-index: 102; } .bar { width: 100%; height: 1px; background: var(--site-ink); transition: transform .3s ease, opacity .3s ease; } .hamburgerActive .bar:nth-child(1) { transform: translateY(.45rem) rotate(45deg); } .hamburgerActive .bar:nth-child(2) { opacity: 0; } .hamburgerActive .bar:nth-child(3) { transform: translateY(-.45rem) rotate(-45deg); } .mobileDrawer { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: var(--site-ink); color: var(--site-paper); transform: translateY(-100%); transition: transform .5s cubic-bezier(.22,1,.36,1); } .drawerOpen { transform: none; } .mobileNav { display: flex; flex-direction: column; align-items: center; gap: 1.4rem; } .mobileLink { color: inherit; font-size: clamp(1.8rem, 9vw, 3rem); letter-spacing: -.04em; } .mobileActive { text-decoration: underline; text-underline-offset: .25em; } .mobileSocials { display: flex; gap: 1rem; margin-top: 1.5rem; } .mobileSocialLink { color: inherit; } }
+.navigationSection { height: 100%; position: relative; }
+.navigationSection > div:first-child:has(> button) { position: absolute; z-index: 3; bottom: 1rem; right: .5rem; }
+.navigationSection > .navbar { height: 100%; }
+.navigationSection > div:has(> label), .navigationSection > div:has(> div > label) { overflow-y: auto; }
+@media (max-width: 768px) {
+  .navigationSection > div:first-child:has(> button) { top: 50%; bottom: auto; right: 3.5rem; transform: translateY(-50%); }
+  .navigationSection > div:has(> label), .navigationSection > div:has(> div > label) { position: fixed; top: var(--header-height); left: 0; right: 0; max-height: 75vh; }
+}

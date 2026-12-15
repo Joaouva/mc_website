@@ -3,11 +3,15 @@ import Link from 'next/link';
 import styles from './projects.module.css';
 import { CATEGORY_LABELS, type PortfolioData } from '@/data/types';
 import AddProjectButton from '@/components/AddProjectButton';
-import InlineEdit from '@/components/InlineEdit';
+import SectionEditor from '@/components/SectionEditor';
 
 export default function ProjectsList({ portfolio }: { portfolio: PortfolioData }) {
   const { projects } = portfolio;
   return (
+    <SectionEditor id="projects-list" fields={projects.flatMap((project, index) => [
+      { path: `projects.${index}.title`, label: `Project ${index + 1} title`, value: project.title },
+      { path: `projects.${index}.location`, label: `Project ${index + 1} location`, value: project.location },
+    ])}>
     <section className={styles.projects}>
       <header className={styles.header}>
         <p>Projetos · {projects.length}</p>
@@ -29,12 +33,13 @@ export default function ProjectsList({ portfolio }: { portfolio: PortfolioData }
             />
             </Link>
             <div className={styles.projectInfo}>
-              <p><InlineEdit path={`projects.${index}.title`} value={project.title} /></p>
-              <span>{CATEGORY_LABELS[project.category] ?? project.category} · <InlineEdit path={`projects.${index}.location`} value={project.location} /></span>
+              <p>{project.title}</p>
+              <span>{CATEGORY_LABELS[project.category] ?? project.category} · {project.location}</span>
             </div>
           </div>
         ))}
       </div>
     </section>
+    </SectionEditor>
   );
 }

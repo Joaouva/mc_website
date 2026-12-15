@@ -3,7 +3,7 @@
 import { useState, FormEvent } from 'react';
 import styles from './contact.module.css';
 import type { ContactInfo } from '@/data/types';
-import ContentFieldsEditor from '@/components/ContentFieldsEditor';
+import SectionEditor from '@/components/SectionEditor';
 
 export default function ContactForm({ contact }: { contact: ContactInfo }) {
 
@@ -41,13 +41,13 @@ export default function ContactForm({ contact }: { contact: ContactInfo }) {
       <div className={styles.grid}>
         {/* Left Side: Contact Information Details */}
         <div className={styles.infoColumn}>
-          <ContentFieldsEditor fields={[
+          <SectionEditor id="contact" fields={[
             { path: 'contact.email', label: 'Contact email', value: contact.email },
             { path: 'contact.phone', label: 'Studio telephone', value: contact.phone },
-            { path: 'contact.address', label: 'Studio address', value: contact.address, multiline: true },
+            { path: 'contact.address', label: 'Studio address', value: contact.address, type: 'multiline' },
             { path: 'contact.instagram', label: 'Instagram URL', value: contact.instagram },
-            { path: 'contact.linkedin', label: 'LinkedIn URL', value: contact.linkedin }
-          ]} />
+            { path: 'contact.linkedin', label: 'LinkedIn URL', value: contact.linkedin },
+          ]}>
           {/* Email Info */}
           <div className={styles.infoSection}>
             <h2>Email</h2>
@@ -90,6 +90,7 @@ export default function ContactForm({ contact }: { contact: ContactInfo }) {
               )}
             </div>
           </div>
+          </SectionEditor>
         </div>
 
         {/* Right Side: Message Submission Form */}

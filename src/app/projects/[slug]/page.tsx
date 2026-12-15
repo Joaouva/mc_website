@@ -3,8 +3,8 @@ import type { Metadata } from 'next';
 import styles from './project-detail.module.css';
 import { CATEGORY_LABELS } from '@/data/types';
 import { getPortfolioData } from '@/lib/portfolio';
-import ContentFieldsEditor from '@/components/ContentFieldsEditor';
-import InlineEdit from '@/components/InlineEdit';
+import SectionEditor from '@/components/SectionEditor';
+import Image from 'next/image';
 
 interface Props { params: Promise<{ slug: string }>; }
 
@@ -24,23 +24,38 @@ export default async function ProjectDetailPage({ params }: Props) {
     return <div className={styles.notFoundWrapper}><h1>404</h1><Link href="/projects">Voltar aos projetos</Link></div>;
   }
   const projectIndex = projects.indexOf(project);
+  const isNewProject = project.title === 'New project';
+
+  const path = `projects.${projectIndex}`;
 
   return (
+    <SectionEditor id={`project-${project.slug}`} startEditing={isNewProject} fields={[
+      { path: `${path}.title`, label: 'Project title', value: project.title },
+      { path: `${path}.description`, label: 'Description', value: project.description, type: 'multiline' },
+      { path: `${path}.category`, label: 'Category', value: project.category },
+      { path: `${path}.location`, label: 'Location', value: project.location },
+      { path: `${path}.year`, label: 'Year', value: project.year },
+    ]} photos={{ path: `${path}.images`, values: project.images }}>
     <article className={styles.container}>
       <header className={styles.headerInfo}>
         <Link href="/projects" className={styles.backBtn}>← Projetos</Link>
         <p>{CATEGORY_LABELS[project.category] ?? project.category}</p>
-        <h1 className={styles.title}><InlineEdit path={`projects.${projectIndex}.title`} value={project.title} /></h1>
+        <h1 className={styles.title}>{project.title}</h1>
       </header> 
-      <ContentFieldsEditor fields={[]} photos={{ path: `projects.${projectIndex}.images`, values: project.images }} startEditing={project.title === 'New project'} topEditButton />
+      <div className={styles.detailImagesRow}>
+        {project.images.map((photo, index) => <div className={styles.imageCardHalf} key={`${index}-${photo}`}>
+          <Image src={photo} alt={`${project.title} — ${index + 1}`} fill sizes="(max-width: 768px) 100vw, 45vw" className={styles.galleryImage} />
+        </div>)}
+      </div>
       <section className={styles.contentSplit}>
-        <div className={styles.description}><p><InlineEdit path={`projects.${projectIndex}.description`} value={project.description} multiline /></p></div>
+        <div className={styles.description}><p>{project.description}</p></div>
         <dl className={styles.sidebar}>
-          <div><dt>Tipologia</dt><dd><InlineEdit path={`projects.${projectIndex}.category`} value={project.category} displayValue={CATEGORY_LABELS[project.category] ?? project.category} /></dd></div>
-          <div><dt>Localização</dt><dd><InlineEdit path={`projects.${projectIndex}.location`} value={project.location} /></dd></div>
-          <div><dt>Ano</dt><dd><InlineEdit path={`projects.${projectIndex}.year`} value={project.year} /></dd></div>
+          <div><dt>Tipologia</dt><dd>{CATEGORY_LABELS[project.category] ?? project.category}</dd></div>
+          <div><dt>Localização</dt><dd>{project.location}</dd></div>
+          <div><dt>Ano</dt><dd>{project.year}</dd></div>
         </dl>
       </section>
     </article>
+    </SectionEditor>
   );
 }

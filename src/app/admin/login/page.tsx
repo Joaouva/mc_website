@@ -4,6 +4,7 @@ import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
 import styles from '../admin.module.css';
+import PasswordInput from '@/components/PasswordInput';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export default function AdminLoginPage() {
           <label className="form-label" htmlFor="email">Email</label>
           <input className="form-input" id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
           <label className="form-label" htmlFor="password">Palavra-passe</label>
-          <input className="form-input" id="password" type="password" value={password} onChange={(event) => setPassword(event.target.value)} required />
+          <PasswordInput className="form-input" id="password" autoComplete="current-password" value={password} onChange={(event) => setPassword(event.target.value)} required />
           {error && <p className={styles.loginError}>{error}</p>}
           <button className="btn-minimal" type="submit" disabled={isSubmitting}>
             {isSubmitting ? 'A entrar…' : 'Entrar'}
