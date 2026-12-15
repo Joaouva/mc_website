@@ -6,7 +6,7 @@ import { getPortfolioData } from '@/lib/portfolio';
 import SectionEditor from '@/components/SectionEditor';
 import Image from 'next/image';
 
-interface Props { params: Promise<{ slug: string }>; }
+interface Props { params: Promise<{ slug: string }>; searchParams: Promise<{ edit?: string }>; }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -15,8 +15,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: project?.title ?? 'Projeto não encontrado', description: project?.description };
 }
 
-export default async function ProjectDetailPage({ params }: Props) {
+export default async function ProjectDetailPage({ params, searchParams }: Props) {
   const { slug } = await params;
+  const { edit } = await searchParams;
   const { projects } = await getPortfolioData();
   const project = projects.find((item) => item.slug.toLowerCase() === slug.toLowerCase());
 
@@ -29,7 +30,8 @@ export default async function ProjectDetailPage({ params }: Props) {
   const path = `projects.${projectIndex}`;
 
   return (
-    <SectionEditor id={`project-${project.slug}`} startEditing={isNewProject} fields={[
+    <SectionEditor id={`project-${project.slug}`} startEditing={isNewProject || edit === '1'}
+      closeHref={edit === '1' ? `/projects/${encodeURIComponent(project.slug)}` : undefined} fields={[
       { path: `${path}.title`, label: 'Project title', value: project.title },
       { path: `${path}.description`, label: 'Description', value: project.description, type: 'multiline' },
       { path: `${path}.category`, label: 'Category', value: project.category },

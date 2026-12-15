@@ -37,11 +37,12 @@ export interface TeamMember {
 }
 
 export interface PortfolioData {
+  projectsPageTitle: string;
   general: GeneralInfo;
   contact: ContactInfo;
   projects: Project[];
   team: TeamMember[];
-  home: { heroImage: string; heroKicker: string; heroTitle: string; heroLink: string; introCaption: string; statementKicker: string; statementTitle: string; statementLink: string; projectsTitle: string; projectsLink: string };
+  home: { heroImage: string; heroKicker: string; heroTitle: string; heroLink: string; introCaption: string; statementKicker: string; statementTitle: string; statementLink: string; projectsTitle: string; projectsLink: string; selectedProjectSlugs: string[] };
   curriculum: Array<{ title: string; period: string; description: string }>;
   footer: { monogram: string; projectsLabel: string; aboutLabel: string; contactLabel: string; location: string; rights: string };
   navigation: { projects: string; about: string; team: string; contact: string };

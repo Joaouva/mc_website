@@ -6,11 +6,14 @@ import { useEffect, useState } from 'react';
 import styles from './page.module.css';
 import type { PortfolioData } from '@/data/types';
 import PortfolioImage from '@/components/PortfolioImage';
-import SectionEditor from '@/components/SectionEditor';
+import SectionEditor, { SectionEditControl } from '@/components/SectionEditor';
 
 export default function HomeExperience({ portfolio }: { portfolio: PortfolioData }) {
   const [hasEntered, setHasEntered] = useState(false);
   const { general, projects, home } = portfolio;
+  const selectedProjects = home.selectedProjectSlugs
+    .map(slug => projects.find(project => project.slug === slug))
+    .filter(project => project !== undefined);
 
   useEffect(() => {
     const timer = window.setTimeout(() => setHasEntered(true), 9000);
@@ -61,19 +64,17 @@ export default function HomeExperience({ portfolio }: { portfolio: PortfolioData
         </section>
         </SectionEditor>
 
-        <SectionEditor id="home-projects" fields={[
+        <SectionEditor id="home-projects" inlineControl fields={[
           { path: 'home.projectsTitle', label: 'Title', value: home.projectsTitle },
           { path: 'home.projectsLink', label: 'Link', value: home.projectsLink },
-          ...projects.slice(0, 2).flatMap((project, index) => [
-            { path: `projects.${index}.title`, label: `Project ${index + 1} title`, value: project.title },
-            { path: `projects.${index}.location`, label: `Project ${index + 1} location`, value: project.location },
-            { path: `projects.${index}.year`, label: `Project ${index + 1} year`, value: project.year },
-          ]),
-        ]}>
+        ]} projectSelection={{ path: 'home.selectedProjectSlugs', values: home.selectedProjectSlugs, options: projects }}>
         <section className={styles.selected}>
-          <div className={styles.sectionHeading}><p>{home.projectsTitle}</p><Link href="/projects">{home.projectsLink} <span>↘</span></Link></div>
+          <div className={styles.sectionHeading}>
+            <div className={styles.headingWithControl}><p>{home.projectsTitle}</p><SectionEditControl /></div>
+            <Link href="/projects">{home.projectsLink} <span>↘</span></Link>
+          </div>
           <div className={styles.projectPair}>
-            {projects.slice(0, 2).map((project, index) => (
+            {selectedProjects.map((project, index) => (
               <Link href={`/projects/${project.slug}`} className={`${styles.project} ${index === 1 ? styles.projectOffset : ''}`} key={project.slug}>
                 <div className={styles.projectImage}><Image src={project.images[0]} alt={project.title} fill sizes="(max-width: 768px) 100vw, 45vw" /></div>
                 <div className={styles.projectMeta}><span>{project.title}</span><span>{project.location}, {project.year}</span></div>

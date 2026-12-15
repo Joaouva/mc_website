@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import type { PortfolioData } from '@/data/types';
+import { normalizePortfolioContent } from '@/lib/portfolio';
 
 async function getAdministratorClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -36,7 +37,7 @@ async function changeProjects(change: (content: PortfolioData) => NextResponse |
   if (!client) return NextResponse.json({ success: false, message: 'An administrator session is required.' }, { status: 401 });
   const { data: row, error: loadError } = await loadProjects(client);
   if (loadError || !row) return NextResponse.json({ success: false, message: loadError?.message ?? 'Portfolio content not found.' }, { status: 500 });
-  const content = structuredClone(row.content) as PortfolioData;
+  const content = structuredClone(normalizePortfolioContent(row.content));
   if (!Array.isArray(content.projects)) return NextResponse.json({ success: false, message: 'Invalid project content.' }, { status: 500 });
   const result = change(content);
   if (result) return result;
@@ -55,37 +56,24 @@ export async function POST() {
   return NextResponse.json({ success: true, slug });
 }
 
-async function readProjectRequest(request: Request): Promise<{ slug?: string; title?: string } | null> {
+async function readProjectSlug(request: Request): Promise<string | null> {
   try {
     const body: unknown = await request.json();
     if (!body || typeof body !== 'object') return null;
-    const { slug, title } = body as Record<string, unknown>;
-    return { slug: typeof slug === 'string' ? slug : undefined, title: typeof title === 'string' ? title : undefined };
+    const slug = (body as Record<string, unknown>).slug;
+    return typeof slug === 'string' ? slug : null;
   } catch {
     return null;
   }
 }
 
-export async function PATCH(request: Request) {
-  const body = await readProjectRequest(request);
-  if (!body?.slug || !body.title?.trim() || body.title.length > 200) {
-    return NextResponse.json({ success: false, message: 'A project and title are required.' }, { status: 400 });
-  }
-  const { slug, title } = body;
-  return changeProjects(content => {
-    const project = content.projects.find(item => item.slug === slug);
-    if (!project) return NextResponse.json({ success: false, message: 'Project not found.' }, { status: 404 });
-    project.title = title.trim();
-  });
-}
-
 export async function DELETE(request: Request) {
-  const body = await readProjectRequest(request);
-  if (!body?.slug) return NextResponse.json({ success: false, message: 'A project is required.' }, { status: 400 });
-  const { slug } = body;
+  const slug = await readProjectSlug(request);
+  if (!slug) return NextResponse.json({ success: false, message: 'A project is required.' }, { status: 400 });
   return changeProjects(content => {
     const index = content.projects.findIndex(item => item.slug === slug);
     if (index < 0) return NextResponse.json({ success: false, message: 'Project not found.' }, { status: 404 });
     content.projects.splice(index, 1);
+    content.home.selectedProjectSlugs = content.home.selectedProjectSlugs.filter(selected => selected !== slug);
   });
 }

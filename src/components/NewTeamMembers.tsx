@@ -34,6 +34,6 @@ export default function NewTeamMembers({ members, onChange, onBusy, uploading }:
       <label className={styles.field}><span>Active</span><input type="checkbox" checked={member.active} onChange={event => update(index, { active: event.target.checked })} /></label>
       <button type="button" disabled={uploading} onClick={() => onChange(current => current.filter((_, i) => i !== index))}>Remove draft</button>
     </fieldset>)}
-    <button type="button" disabled={uploading} onClick={() => onChange(current => [...current, { name: '', role: '', bio: '', photo: '', active: true }])}>Add team member</button>
+    <button type="button" className={styles.addMember} disabled={uploading} onClick={() => onChange(current => [...current, { name: '', role: '', bio: '', photo: '', active: true }])}>Add team member</button>
   </div>;
 }

@@ -1,7 +1,7 @@
 import styles from './practice.module.css';
 import { getPortfolioData } from '@/lib/portfolio';
 import PortfolioImage from '@/components/PortfolioImage';
-import SectionEditor from '@/components/SectionEditor';
+import SectionEditor, { SectionEditControl } from '@/components/SectionEditor';
 
 export const metadata = {
   title: 'About',
@@ -19,7 +19,7 @@ export default async function PracticePage() {
   return (
     <div className={`${styles.container} container animate-slide-up`}>
       {/* 1. Profile section */}
-      <SectionEditor id="practice-profile" fields={[
+      <SectionEditor id="practice-profile" inlineControl fields={[
         { path: 'general.name', label: 'Name', value: general.name },
         { path: 'general.profileImage', label: 'Profile image', value: general.profileImage, type: 'image' },
         ...general.bio.map((value, index) => ({ path: `general.bio.${index}`, label: `Biography ${index + 1}`, value, type: 'multiline' as const })),
@@ -38,9 +38,10 @@ export default async function PracticePage() {
           <p style={{ fontSize: '0.75rem', letterSpacing: '0.25em', textTransform: 'uppercase', color: 'var(--site-muted)', marginBottom: '-16px' }}>
             About the Architect
           </p>
-          <h1 className="serif-title" style={{ fontSize: '3rem', color: 'var(--site-ink)' }}>
-            {general.name}
-          </h1>
+          <div className={styles.headingRow}>
+            <h1 className="serif-title" style={{ fontSize: '3rem', color: 'var(--site-ink)' }}>{general.name}</h1>
+            <SectionEditControl />
+          </div>
           
           {/* Highlighted core introductory text */}
           <p className={styles.bioHighlight}>
@@ -58,13 +59,13 @@ export default async function PracticePage() {
       </SectionEditor>
 
       {/* 2. Professional Timeline History */}
-      <SectionEditor id="curriculum" fields={portfolio.curriculum.flatMap((item, index) => [
+      <SectionEditor id="curriculum" inlineControl fields={portfolio.curriculum.flatMap((item, index) => [
         { path: `curriculum.${index}.title`, label: `Entry ${index + 1} title`, value: item.title },
         { path: `curriculum.${index}.period`, label: `Entry ${index + 1} period`, value: item.period },
         { path: `curriculum.${index}.description`, label: `Entry ${index + 1} description`, value: item.description, type: 'multiline' as const },
       ])}>
       <section className={styles.timelineSection}>
-        <h2 className="serif-title">Curriculum Vitae</h2>
+        <div className={styles.headingRow}><h2 className="serif-title">Curriculum Vitae</h2><SectionEditControl /></div>
         
         <div className={styles.timelineGrid}>
           <div className="timeline">

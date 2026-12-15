@@ -151,3 +151,5 @@
   background: var(--site-ink);
   border-color: var(--site-paper);
 }
+.headingRow { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
+@media (max-width: 768px) { .headingRow { justify-content: center; } }

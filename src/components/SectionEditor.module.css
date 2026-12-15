@@ -1,6 +1,8 @@
 .section { min-width: 0; }
 .controls, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
 .controls { justify-content: flex-end; padding: .25rem .5rem; }
+.inlineControl { padding: 0; }
+.addMember { justify-self: start; width: fit-content; min-height: 3rem; padding: .65rem 1rem; cursor: pointer; }
 .controls button, .actions button { padding: .35rem .7rem; border: 1px solid #111; border-radius: 6px; background: #111; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
 .actions button:disabled { opacity: .5; cursor: default; }
 .editor { display: grid; gap: 1rem; padding: 1rem; color: var(--site-ink); background: var(--site-paper); }

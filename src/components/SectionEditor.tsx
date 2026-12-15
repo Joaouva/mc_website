@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import ImageUploader from './ImageUploader';
@@ -24,9 +24,22 @@ type SectionEditorProps = {
   startEditing?: boolean;
   className?: string;
   allowTeamMembers?: boolean;
+  inlineControl?: boolean;
+  closeHref?: string;
+  projectSelection?: { path: string; values: string[]; options: Array<{ slug: string; title: string }> };
 };
 
-export default function SectionEditor({ id, fields, photos, children, startEditing = false, className, allowTeamMembers = false }: SectionEditorProps) {
+const SectionControlContext = createContext<{ begin: () => void; disabled: boolean } | null>(null);
+
+export function SectionEditControl() {
+  const control = useContext(SectionControlContext);
+  if (!control) return null;
+  return <div className={`${styles.controls} ${styles.inlineControl}`}>
+    <button type="button" disabled={control.disabled} onClick={control.begin}>Edit</button>
+  </div>;
+}
+
+export default function SectionEditor({ id, fields, photos, children, startEditing = false, className, allowTeamMembers = false, inlineControl = false, projectSelection, closeHref }: SectionEditorProps) {
   const router = useRouter();
   const { authorized, editingId, beginEditing, endEditing } = useCMS();
   const sectionId = `section:${id}`;
@@ -34,6 +47,7 @@ export default function SectionEditor({ id, fields, photos, children, startEditi
   const [values, setValues] = useState<Record<string, string | boolean>>(() => Object.fromEntries(fields.map(field => [field.path, field.value])));
   const [photoDrafts, setPhotoDrafts] = useState<string[]>(() => photos?.values ?? []);
   const [newMembers, setNewMembers] = useState<NewTeamMember[]>([]);
+  const [selectedProjects, setSelectedProjects] = useState<string[]>(() => projectSelection?.values ?? []);
   const [busy, setBusy] = useState(false);
   const [uploads, setUploads] = useState<Record<string, boolean>>({});
   const uploading = Object.values(uploads).some(Boolean);
@@ -52,12 +66,14 @@ export default function SectionEditor({ id, fields, photos, children, startEditi
     setValues(Object.fromEntries(fields.map(field => [field.path, field.value])));
     setPhotoDrafts(photos?.values ?? []);
     setNewMembers([]);
+    setSelectedProjects(projectSelection?.values ?? []);
     setError('');
   }
 
   function cancel() {
     endEditing(sectionId);
     setError('');
+    if (closeHref) router.replace(closeHref, { scroll: false });
   }
 
   async function save() {
@@ -73,6 +89,9 @@ export default function SectionEditor({ id, fields, photos, children, startEditi
       if (photos && JSON.stringify(photoDrafts) !== JSON.stringify(photos.values)) {
         updates.push({ path: photos.path, value: photoDrafts });
       }
+      if (projectSelection && JSON.stringify(selectedProjects) !== JSON.stringify(projectSelection.values)) {
+        updates.push({ path: projectSelection.path, value: selectedProjects });
+      }
       if (updates.length || newMembers.length) {
         const response = await fetch('/api/save-content', {
           method: 'PATCH',
@@ -83,6 +102,7 @@ export default function SectionEditor({ id, fields, photos, children, startEditi
         if (!response.ok || !result.success) throw new Error(result.message ?? 'Could not save changes.');
       }
       endEditing(sectionId);
+      if (closeHref) router.replace(closeHref, { scroll: false });
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not save changes.');
@@ -131,14 +151,24 @@ export default function SectionEditor({ id, fields, photos, children, startEditi
       </fieldset>}
       {allowTeamMembers && <NewTeamMembers members={newMembers} onChange={setNewMembers} uploading={uploading}
         onBusy={(index, busy) => setUploadBusy(`new-team-${index}`, busy)} />}
+      {projectSelection && <fieldset className={styles.photos}>
+        <legend>Projetos selecionados</legend>
+        {projectSelection.options.map(project => <label key={project.slug}>
+          <input type="checkbox" checked={selectedProjects.includes(project.slug)} onChange={event => {
+            setSelectedProjects(current => event.target.checked
+              ? [...current, project.slug]
+              : current.filter(slug => slug !== project.slug));
+          }} /> {project.title}
+        </label>)}
+      </fieldset>}
       <div className={styles.actions}>
         <button type="button" disabled={busy || uploading} onClick={() => void save()}>{busy ? 'Saving…' : 'Save'}</button>
         <button type="button" disabled={busy || uploading} onClick={cancel}>Cancel</button>
       </div>
       {error && <p role="alert">{error}</p>}
     </div> : <>
-      <div className={styles.controls}><button type="button" disabled={Boolean(editingId)} onClick={begin}>Edit</button></div>
-      {children}
+      {!inlineControl && <div className={styles.controls}><button type="button" disabled={Boolean(editingId)} onClick={begin}>Edit</button></div>}
+      <SectionControlContext.Provider value={{ begin, disabled: Boolean(editingId) }}>{children}</SectionControlContext.Provider>
     </>}
   </div>;
 }
