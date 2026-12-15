@@ -10,25 +10,21 @@ import styles from './projects.module.css';
 
 export default function ProjectCard({ project, priority }: { project: Project; priority: boolean }) {
   const router = useRouter();
-  const { authorized, editingId, beginEditing, endEditing } = useCMS();
-  const id = `project-title:${project.slug}`;
-  const editing = editingId === id;
-  const [title, setTitle] = useState(project.title);
+  const { authorized, editingId } = useCMS();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  async function submit(method: 'PATCH' | 'DELETE') {
+  async function deleteProject() {
     setBusy(true);
     setError('');
     try {
       const response = await fetch('/api/projects', {
-        method,
+        method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug: project.slug, title }),
+        body: JSON.stringify({ slug: project.slug }),
       });
       const result = await response.json();
       if (!response.ok || !result.success) throw new Error(result.message ?? 'Could not update project.');
-      endEditing(id);
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not update project.');
@@ -44,23 +40,15 @@ export default function ProjectCard({ project, priority }: { project: Project; p
         className={styles.image} priority={priority} />
     </Link>
     <div className={styles.projectInfo}>
-      {editing ? <input aria-label="Project title" className={styles.titleInput} value={title}
-        maxLength={200} onChange={event => setTitle(event.target.value)} />
-        : <p>{project.title}</p>}
+      <p>{project.title}</p>
       <span>{CATEGORY_LABELS[project.category] ?? project.category} · {project.location}</span>
     </div>
     {authorized && <div className={styles.cardControls}>
-      {editing ? <>
-        <button type="button" disabled={busy || !title.trim()} onClick={() => void submit('PATCH')}>Save</button>
-        <button type="button" disabled={busy} onClick={() => { endEditing(id); setError(''); }}>Cancel</button>
-      </> : <>
-        <button type="button" disabled={Boolean(editingId) || busy} onClick={() => {
-          if (beginEditing(id)) { setTitle(project.title); setError(''); }
-        }}>Edit</button>
-        <button type="button" disabled={Boolean(editingId) || busy} onClick={() => {
-          if (window.confirm(`Apagar o projeto «${project.title}»? Esta ação não pode ser desfeita.`)) void submit('DELETE');
-        }}>Delete</button>
-      </>}
+      <Link href={`/projects/${encodeURIComponent(project.slug)}?edit=1`} className={styles.cardEdit}
+        aria-disabled={Boolean(editingId)} onClick={event => { if (editingId) event.preventDefault(); }}>Edit</Link>
+      <button type="button" disabled={Boolean(editingId) || busy} onClick={() => {
+        if (window.confirm(`Apagar o projeto «${project.title}»? Esta ação não pode ser desfeita.`)) void deleteProject();
+      }}>Delete</button>
       {error && <p role="alert" className={styles.cardError}>{error}</p>}
     </div>}
   </div>;

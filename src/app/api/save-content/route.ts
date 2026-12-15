@@ -70,7 +70,7 @@ export async function POST(request: Request) {
 export async function PATCH(request: Request) {
   const client = await getAuthenticatedClient();
   if (!client) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
-  const allowedPath = /^(general\.(name|title|description|studioName|logoUrl|profileImage)|general\.bio\.\d+|contact\.(email|phone|address|instagram|linkedin)|home\.(heroImage|heroKicker|heroTitle|heroLink|introCaption|statementKicker|statementTitle|statementLink|projectsTitle|projectsLink)|footer\.(monogram|projectsLabel|aboutLabel|contactLabel|location|rights)|navigation\.(projects|about|team|contact)|curriculum\.\d+\.(title|period|description)|projects\.\d+\.(title|slug|category|year|location|description|tags|images)|team\.\d+\.(name|role|bio|active|photo))$/;
+  const allowedPath = /^(projectsPageTitle|general\.(name|title|description|studioName|logoUrl|profileImage)|general\.bio\.\d+|contact\.(email|phone|address|instagram|linkedin)|home\.(heroImage|heroKicker|heroTitle|heroLink|introCaption|statementKicker|statementTitle|statementLink|projectsTitle|projectsLink|selectedProjectSlugs)|footer\.(monogram|projectsLabel|aboutLabel|contactLabel|location|rights)|navigation\.(projects|about|team|contact)|curriculum\.\d+\.(title|period|description)|projects\.\d+\.(title|slug|category|year|location|description|tags|images)|team\.\d+\.(name|role|bio|active|photo))$/;
   let updates: Array<{ path: string; value: unknown }>;
   let newTeamMembers: NewTeamMember[] = [];
   try {
@@ -94,6 +94,11 @@ export async function PATCH(request: Request) {
   if (loadError || !row) return NextResponse.json({ success: false, message: loadError?.message ?? 'Portfolio not found.' }, { status: 500 });
   const content = structuredClone(normalizePortfolioContent(row.content));
   for (const { path, value } of updates) {
+    if (path === 'home.selectedProjectSlugs' && (!Array.isArray(value)
+      || value.some(slug => typeof slug !== 'string' || !content.projects.some(project => project.slug === slug))
+      || new Set(value).size !== value.length)) {
+      return NextResponse.json({ success: false, message: 'Invalid selected projects.' }, { status: 400 });
+    }
     const parts = path.split('.');
     let target: unknown = content;
     for (const part of parts.slice(0, -1)) {

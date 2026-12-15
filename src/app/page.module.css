@@ -24,6 +24,7 @@
 .statement div > p { max-width: 38rem; margin: 0 0 2rem; font-size: 1.125rem; }
 .selected { padding: 0 var(--space-page) var(--space-major); }
 .sectionHeading { display: flex; align-items: center; justify-content: space-between; padding-bottom: 1.25rem; border-bottom: 1px solid var(--site-rule); margin-bottom: 3rem; }
+.headingWithControl { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
 .projectPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 5vw, 5rem); max-width: 90rem; margin: auto; }
 .project { color: inherit; text-decoration: none; }
 .projectOffset { margin-top: 18vw; }

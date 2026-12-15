@@ -11,7 +11,13 @@ export function normalizePortfolioContent(value: unknown): PortfolioData {
     ...saved,
     general: { ...defaults.general, ...saved.general },
     contact: { ...defaults.contact, ...saved.contact },
-    home: { ...defaults.home, ...saved.home },
+    home: {
+      ...defaults.home,
+      ...saved.home,
+      selectedProjectSlugs: Array.isArray(saved.home?.selectedProjectSlugs)
+        ? saved.home.selectedProjectSlugs
+        : (Array.isArray(saved.projects) ? saved.projects : defaults.projects).slice(0, 2).map(project => project.slug),
+    },
     footer: { ...defaults.footer, ...saved.footer },
     navigation: { ...defaults.navigation, ...saved.navigation },
     projects: Array.isArray(saved.projects) ? saved.projects : defaults.projects,

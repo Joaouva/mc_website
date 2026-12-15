@@ -5,7 +5,7 @@ import './globals.css';
 import Navbar from '@/components/Navbar';
 import { getPortfolioData } from '@/lib/portfolio';
 import { CMSProvider } from '@/components/CMSProvider';
-import SectionEditor from '@/components/SectionEditor';
+import SectionEditor, { SectionEditControl } from '@/components/SectionEditor';
 
 // CMS content is read through the Supabase client, which Next.js cannot infer
 // as dynamic data. Render on each request so published edits appear immediately.
@@ -52,7 +52,7 @@ export default async function RootLayout({
 
         {/* Minimalist Architectural Footer */}
         <footer style={{ padding: 'var(--space-section) var(--space-page)', borderTop: '1px solid var(--site-rule)', marginLeft: 'var(--site-rail-width)' }}>
-          <SectionEditor id="footer" fields={[
+          <SectionEditor id="footer" inlineControl fields={[
             { path: 'footer.monogram', label: 'Monogram', value: portfolio.footer.monogram },
             { path: 'general.studioName', label: 'Studio name', value: portfolio.general.studioName },
             { path: 'footer.projectsLabel', label: 'Projects link', value: portfolio.footer.projectsLabel },
@@ -67,6 +67,7 @@ export default async function RootLayout({
             alignItems: 'center',
           gap: '16px'
           }}>
+            <SectionEditControl />
             {/* Minimal Logo Monogram */}
             <div style={{
               width: '32px',
