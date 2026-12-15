@@ -13,16 +13,16 @@ export default async function TeamPage() {
   const { team } = await getPortfolioData();
 
   return (
-    <div className={`${styles.container} animate-slide-up`}>
+    <div className={styles.container}>
       <div className="container">
         {/* Title block */}
-        <div className={styles.titleBlock}>
+        <div className={`${styles.titleBlock} animate-slide-up`}>
           <p>Manuel Cruchinho Arquitectos</p>
           <h1 className="serif-title">The Team</h1>
         </div>
 
         {/* Team Grid */}
-        <SectionEditor id="team" allowTeamMembers fields={team.flatMap((member, index) => [
+        <SectionEditor id="team" allowTeamMembers floatingActions fields={team.flatMap((member, index) => [
           { path: `team.${index}.name`, label: `Member ${index + 1} name`, value: member.name },
           { path: `team.${index}.role`, label: `Member ${index + 1} role`, value: member.role },
           { path: `team.${index}.bio`, label: `Member ${index + 1} biography`, value: member.bio, type: 'multiline' as const },

@@ -199,7 +199,8 @@ a {
 .form-input, .form-textarea {
   width: 100%;
   padding: 12px 16px;
-  background-color: var(--bg-sand-lighter);
+  background-color: #fff;
+  border-radius: 6px;
   border: 1px solid var(--border-medium);
   color: var(--text-charcoal);
   font-family: var(--font-sans);

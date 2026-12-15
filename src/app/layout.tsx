@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import Link from 'next/link';
+import Image from 'next/image';
 import './globals.css';
 import Navbar from '@/components/Navbar';
 import { getPortfolioData } from '@/lib/portfolio';
@@ -53,7 +54,6 @@ export default async function RootLayout({
         {/* Minimalist Architectural Footer */}
         <footer style={{ padding: 'var(--space-section) var(--space-page)', borderTop: '1px solid var(--site-rule)', marginLeft: 'var(--site-rail-width)' }}>
           <SectionEditor id="footer" inlineControl fields={[
-            { path: 'footer.monogram', label: 'Monogram', value: portfolio.footer.monogram },
             { path: 'general.studioName', label: 'Studio name', value: portfolio.general.studioName },
             { path: 'footer.projectsLabel', label: 'Projects link', value: portfolio.footer.projectsLabel },
             { path: 'footer.aboutLabel', label: 'About link', value: portfolio.footer.aboutLabel },
@@ -68,19 +68,7 @@ export default async function RootLayout({
           gap: '16px'
           }}>
             <SectionEditControl />
-            {/* Minimal Logo Monogram */}
-            <div style={{
-              width: '32px',
-              height: '32px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--site-ink)',
-              fontSize: '1rem',
-              fontWeight: 500
-            }}>
-              {portfolio.footer.monogram}
-            </div>
+            <Image src="/images/mca-logo.png" alt="MCA Arquitetos" width={100} height={40} />
 
             {/* Navigation links in footer */}
             <div style={{
