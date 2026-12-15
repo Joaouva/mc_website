@@ -1,8 +1,7 @@
 .header { position: fixed; inset: 0 auto 0 0; z-index: 100; width: var(--site-rail-width); border-right: 1px solid var(--site-rule); background: var(--site-paper); }
 .navbar { display: flex; flex-direction: column; align-items: stretch; height: 100%; padding: var(--space-page) clamp(1rem, 2vw, 2rem); }
-.logoContainer { display: flex; align-items: center; gap: .55rem; color: var(--site-ink); text-decoration: none; }
-.logoLogo { font-size: 1.35rem; font-weight: 500; letter-spacing: -.09em; }
-.logoName { font-size: .75rem; color: var(--site-muted); }
+.logoContainer { display: block; width: min(100%, 8rem); color: var(--site-ink); text-decoration: none; }
+.logoLogo { display: block; width: 100%; height: auto; }
 .adminButton { padding: .3rem .65rem; background: #111; color: #fff; text-decoration: none; }
 .adminButton:hover, .adminButton:focus-visible { background: #333; color: #fff; }
 .adminButton::before { display: none; }
