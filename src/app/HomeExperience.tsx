@@ -74,8 +74,8 @@ export default function HomeExperience({ portfolio }: { portfolio: PortfolioData
             <Link href="/projects">{home.projectsLink} <span>↘</span></Link>
           </div>
           <div className={styles.projectPair}>
-            {selectedProjects.map((project, index) => (
-              <Link href={`/projects/${project.slug}`} className={`${styles.project} ${index === 1 ? styles.projectOffset : ''}`} key={project.slug}>
+            {selectedProjects.map((project) => (
+              <Link href={`/projects/${project.slug}`} className={styles.project} key={project.slug}>
                 <div className={styles.projectImage}><Image src={project.images[0]} alt={project.title} fill sizes="(max-width: 768px) 100vw, 45vw" /></div>
                 <div className={styles.projectMeta}><span>{project.title}</span><span>{project.location}, {project.year}</span></div>
               </Link>

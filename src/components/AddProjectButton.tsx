@@ -17,7 +17,7 @@ export default function AddProjectButton() {
       const response = await fetch('/api/projects', { method: 'POST' });
       const result = await response.json();
       if (!response.ok || !result.success || !result.slug) throw new Error(result.message ?? 'Could not create project.');
-      router.push(`/projects/${result.slug}`);
+      router.push(`/projects/${result.slug}?new=1`);
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Could not create project.');
     } finally {

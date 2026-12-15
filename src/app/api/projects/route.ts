@@ -50,29 +50,31 @@ async function changeProjects(change: (content: PortfolioData) => NextResponse |
 export async function POST() {
   const slug = `new-project-${randomUUID()}`;
   const response = await changeProjects(content => {
-    content.projects.push({ slug, title: 'New project', category: 'residential', year: String(new Date().getFullYear()), location: '', description: '', tags: [], images: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200'] });
+    content.projects.push({ slug, isDraft: true, title: 'New project', category: 'residential', year: String(new Date().getFullYear()), location: '', description: '', tags: [], images: ['https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200'] });
   });
   if (!response.ok) return response;
   return NextResponse.json({ success: true, slug });
 }
 
-async function readProjectSlug(request: Request): Promise<string | null> {
+async function readProjectRequest(request: Request): Promise<{ slug: string; draftOnly: boolean } | null> {
   try {
     const body: unknown = await request.json();
     if (!body || typeof body !== 'object') return null;
-    const slug = (body as Record<string, unknown>).slug;
-    return typeof slug === 'string' ? slug : null;
+    const { slug, draftOnly } = body as Record<string, unknown>;
+    return typeof slug === 'string' ? { slug, draftOnly: draftOnly === true } : null;
   } catch {
     return null;
   }
 }
 
 export async function DELETE(request: Request) {
-  const slug = await readProjectSlug(request);
-  if (!slug) return NextResponse.json({ success: false, message: 'A project is required.' }, { status: 400 });
+  const projectRequest = await readProjectRequest(request);
+  if (!projectRequest?.slug) return NextResponse.json({ success: false, message: 'A project is required.' }, { status: 400 });
+  const { slug, draftOnly } = projectRequest;
   return changeProjects(content => {
     const index = content.projects.findIndex(item => item.slug === slug);
     if (index < 0) return NextResponse.json({ success: false, message: 'Project not found.' }, { status: 404 });
+    if (draftOnly && !content.projects[index].isDraft) return NextResponse.json({ success: false, message: 'This project is no longer a draft.' }, { status: 409 });
     content.projects.splice(index, 1);
     content.home.selectedProjectSlugs = content.home.selectedProjectSlugs.filter(selected => selected !== slug);
   });
