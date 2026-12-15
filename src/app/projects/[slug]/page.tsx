@@ -6,7 +6,7 @@ import { getPortfolioData } from '@/lib/portfolio';
 import SectionEditor from '@/components/SectionEditor';
 import Image from 'next/image';
 
-interface Props { params: Promise<{ slug: string }>; searchParams: Promise<{ edit?: string }>; }
+interface Props { params: Promise<{ slug: string }>; searchParams: Promise<{ edit?: string; new?: string }>; }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectDetailPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const { edit } = await searchParams;
+  const { edit, new: newProject } = await searchParams;
   const { projects } = await getPortfolioData();
   const project = projects.find((item) => item.slug.toLowerCase() === slug.toLowerCase());
 
@@ -25,12 +25,13 @@ export default async function ProjectDetailPage({ params, searchParams }: Props)
     return <div className={styles.notFoundWrapper}><h1>404</h1><Link href="/projects">Voltar aos projetos</Link></div>;
   }
   const projectIndex = projects.indexOf(project);
-  const isNewProject = project.title === 'New project';
+  const isNewProject = newProject === '1' && project.isDraft === true;
 
   const path = `projects.${projectIndex}`;
 
   return (
     <SectionEditor id={`project-${project.slug}`} floatingEdit floatingActions startEditing={isNewProject || edit === '1'}
+      draftProject={project.isDraft ? { slug: project.slug, discardOnCancel: isNewProject } : undefined}
       closeHref={edit === '1' ? `/projects/${encodeURIComponent(project.slug)}` : undefined} fields={[
       { path: `${path}.title`, label: 'Project title', value: project.title },
       { path: `${path}.description`, label: 'Description', value: project.description, type: 'multiline' },

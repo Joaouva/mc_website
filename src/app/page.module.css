@@ -25,13 +25,12 @@
 .selected { padding: 0 var(--space-page) var(--space-major); }
 .sectionHeading { display: flex; align-items: center; justify-content: space-between; padding-bottom: 1.25rem; border-bottom: 1px solid var(--site-rule); margin-bottom: 3rem; }
 .headingWithControl { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; }
-.projectPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 5vw, 5rem); max-width: 90rem; margin: auto; }
+.projectPair { display: grid; align-items: start; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 5vw, 5rem); max-width: 90rem; margin: auto; }
 .project { color: inherit; text-decoration: none; }
-.projectOffset { margin-top: 18vw; }
 .projectImage { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #d8d6d1; }
 .projectImage img { object-fit: cover; transition: transform .65s cubic-bezier(.22,1,.36,1); }
 .project:hover .projectImage img { transform: scale(1.04); }
 .projectMeta { display: flex; justify-content: space-between; gap: 1rem; padding-top: .8rem; font-size: .9rem; }
 .projectMeta span:last-child { color: var(--site-muted); text-align: right; }
-@media (max-width: 768px) { .hero { min-height: 38rem; height: 88svh; } .heroCaption { display: flex; flex-direction: column; align-items: flex-start; } .heroCaption h1 { font-size: clamp(3.1rem, 14vw, 5rem); } .statement { grid-template-columns: 1fr; padding-block: var(--space-section); } .statement h2 { font-size: clamp(2.25rem, 10vw, 3.5rem); } .projectPair { grid-template-columns: 1fr; } .projectOffset { margin-top: 0; } .projectImage { aspect-ratio: 4 / 5; } }
+@media (max-width: 768px) { .hero { min-height: 38rem; height: 88svh; } .heroCaption { display: flex; flex-direction: column; align-items: flex-start; } .heroCaption h1 { font-size: clamp(3.1rem, 14vw, 5rem); } .statement { grid-template-columns: 1fr; padding-block: var(--space-section); } .statement h2 { font-size: clamp(2.25rem, 10vw, 3.5rem); } .projectPair { grid-template-columns: 1fr; } .projectImage { aspect-ratio: 4 / 5; } }
 @media (prefers-reduced-motion: reduce) { .intro { display: none; } .home { opacity: 1; transform: none; } }

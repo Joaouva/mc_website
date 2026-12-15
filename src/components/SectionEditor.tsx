@@ -28,6 +28,7 @@ type SectionEditorProps = {
   closeHref?: string;
   floatingEdit?: boolean;
   floatingActions?: boolean;
+  draftProject?: { slug: string; discardOnCancel: boolean };
   projectSelection?: { path: string; values: string[]; options: Array<{ slug: string; title: string }> };
 };
 
@@ -41,7 +42,7 @@ export function SectionEditControl() {
   </div>;
 }
 
-export default function SectionEditor({ id, fields, photos, children, startEditing = false, className, allowTeamMembers = false, inlineControl = false, projectSelection, closeHref, floatingEdit = false, floatingActions = false }: SectionEditorProps) {
+export default function SectionEditor({ id, fields, photos, children, startEditing = false, className, allowTeamMembers = false, inlineControl = false, projectSelection, closeHref, floatingEdit = false, floatingActions = false, draftProject }: SectionEditorProps) {
   const router = useRouter();
   const { authorized, editingId, beginEditing, endEditing } = useCMS();
   const sectionId = `section:${id}`;
@@ -73,7 +74,29 @@ export default function SectionEditor({ id, fields, photos, children, startEditi
     setError('');
   }
 
-  function cancel() {
+  async function cancel() {
+    if (draftProject?.discardOnCancel) {
+      if (!window.confirm('Cancelar a criação e apagar este novo projeto?')) return;
+      setBusy(true);
+      setError('');
+      try {
+        const response = await fetch('/api/projects', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: draftProject.slug, draftOnly: true }),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw new Error(result.message ?? 'Could not discard project.');
+        endEditing(sectionId);
+        router.replace('/projects');
+        router.refresh();
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : 'Could not discard project.');
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     endEditing(sectionId);
     setError('');
     if (closeHref) router.replace(closeHref, { scroll: false });
@@ -95,17 +118,18 @@ export default function SectionEditor({ id, fields, photos, children, startEditi
       if (projectSelection && JSON.stringify(selectedProjects) !== JSON.stringify(projectSelection.values)) {
         updates.push({ path: projectSelection.path, value: selectedProjects });
       }
-      if (updates.length || newMembers.length) {
+      if (updates.length || newMembers.length || draftProject) {
         const response = await fetch('/api/save-content', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ updates, newTeamMembers: newMembers }),
+          body: JSON.stringify({ updates, newTeamMembers: newMembers, finalizeProjectSlug: draftProject?.slug }),
         });
         const result = await response.json();
         if (!response.ok || !result.success) throw new Error(result.message ?? 'Could not save changes.');
       }
       endEditing(sectionId);
-      if (closeHref) router.replace(closeHref, { scroll: false });
+      if (draftProject?.discardOnCancel) router.replace(`/projects/${encodeURIComponent(draftProject.slug)}`, { scroll: false });
+      else if (closeHref) router.replace(closeHref, { scroll: false });
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not save changes.');
@@ -166,7 +190,7 @@ export default function SectionEditor({ id, fields, photos, children, startEditi
       </fieldset>}
       <div className={`${styles.actions} ${floatingActions ? styles.floatingActions : ''}`}>
         <button type="button" disabled={busy || uploading} onClick={() => void save()}>{busy ? 'Saving…' : 'Save'}</button>
-        <button type="button" disabled={busy || uploading} onClick={cancel}>Cancel</button>
+        <button type="button" disabled={busy || uploading} onClick={() => void cancel()}>Cancel</button>
         {floatingActions && error && <p className={styles.floatingError} role="alert">{error}</p>}
       </div>
       {!floatingActions && error && <p role="alert">{error}</p>}

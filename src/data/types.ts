@@ -17,6 +17,7 @@ export interface ContactInfo {
 }
 
 export interface Project {
+  isDraft?: boolean;
   slug: string;
   title: string;
   category: string;
