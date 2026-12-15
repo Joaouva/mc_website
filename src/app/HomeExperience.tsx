@@ -13,20 +13,16 @@ export default function HomeExperience({ portfolio }: { portfolio: PortfolioData
   const { general, projects, home } = portfolio;
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setHasEntered(true), 2600);
+    const timer = window.setTimeout(() => setHasEntered(true), 9000);
     return () => window.clearTimeout(timer);
   }, []);
 
   return (
     <div className={styles.experience}>
       <section className={`${styles.intro} ${hasEntered ? styles.introComplete : ''}`} aria-hidden={hasEntered}>
-        <div className={styles.introModel}>
-          <div className={`${styles.wireBlock} ${styles.wireBlockOne}`} />
-          <div className={`${styles.wireBlock} ${styles.wireBlockTwo}`} />
-          <div className={`${styles.wireBlock} ${styles.wireBlockThree}`} />
-          <div className={styles.wireGround} />
+        <div className={styles.introLogo}>
+          <Image src="/images/mca-logo.png" alt="MCA Arquitetos" width={663} height={266} priority />
         </div>
-        <p className={styles.introMark}>{portfolio.footer.monogram}</p>
         <p className={styles.introCaption}>{home.introCaption}</p>
         <button className={styles.enterButton} onClick={() => setHasEntered(true)}>Entrar</button>
       </section>

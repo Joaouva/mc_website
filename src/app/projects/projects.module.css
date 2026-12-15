@@ -20,3 +20,8 @@
 @media (max-width: 768px) { .header { padding-top: 4rem; } }
 @media (max-width: 480px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .projectInfo { padding: .8rem; } .projectInfo p { font-size: 1rem; } .projectInfo span { font-size: .64rem; } }
 @media (prefers-reduced-motion: reduce) { .image, .projectInfo { transition: none; } }
+.cardControls { position: absolute; z-index: 3; top: .5rem; right: .5rem; left: .5rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; }
+.cardControls button { padding: .3rem .6rem; border: 1px solid #111; border-radius: 6px; background: #111; color: #fff; font: inherit; font-size: .75rem; cursor: pointer; }
+.cardControls button:disabled { opacity: .55; cursor: default; }
+.titleInput { pointer-events: auto; width: 100%; min-width: 0; padding: .35rem; border: 1px solid #999; background: #fff; color: #111; font: inherit; }
+.cardError { width: 100%; margin: 0; padding: .4rem; background: #fff; color: #111; font-size: .75rem; }

@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import styles from './Navbar.module.css';
-import type { ContactInfo, GeneralInfo } from '@/data/types';
+import type { ContactInfo } from '@/data/types';
 import { useCMS } from './CMSProvider';
 import SectionEditor from './SectionEditor';
 
-export default function Navbar({ contact, general, monogram, navigation }: { contact: ContactInfo; general: Pick<GeneralInfo, 'name'>; monogram: string; navigation: { projects: string; about: string; team: string; contact: string } }) {
+export default function Navbar({ contact, navigation }: { contact: ContactInfo; navigation: { projects: string; about: string; team: string; contact: string } }) {
   const [isOpen, setIsOpen] = useState(false);
   const { authorized: isAdmin } = useCMS();
   const pathname = usePathname();
@@ -23,15 +24,11 @@ export default function Navbar({ contact, general, monogram, navigation }: { con
   return (
     <header className={styles.header}>
       <SectionEditor id="navigation" className={styles.navigationSection} fields={[
-        { path: 'general.name', label: 'Name', value: general.name },
-        { path: 'footer.monogram', label: 'Monogram', value: monogram },
         ...navItems.map(item => ({ path: item.contentPath, label: `${item.label} link`, value: item.label })),
       ]}>
       <div className={styles.navbar}>
-        {/* Brand Logo / Monogram */}
         <Link href="/" className={styles.logoContainer} onClick={() => setIsOpen(false)}>
-          <span className={styles.logoLogo}>{monogram}</span>
-          <span className={styles.logoName}>{general.name}</span>
+          <Image src="/images/mca-logo.png" alt="MCA Arquitetos" width={663} height={266} className={styles.logoLogo} priority />
         </Link>
         {/* Desktop Navigation */}
         <nav className={styles.desktopNav}>

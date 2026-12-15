@@ -43,7 +43,7 @@ export default async function RootLayout({
       <body className="watercolor-bg">
         <CMSProvider>
         {/* Navigation Bar */}
-          <Navbar contact={portfolio.contact} general={portfolio.general} monogram={portfolio.footer.monogram} navigation={portfolio.navigation} />
+          <Navbar contact={portfolio.contact} navigation={portfolio.navigation} />
 
         {/* Core Layout Main Wrapper */}
         <main className="main-content">
