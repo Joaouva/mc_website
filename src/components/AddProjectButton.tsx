@@ -1,25 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { createClient } from '@/lib/supabase/client';
+import { useCMS } from './CMSProvider';
 
 export default function AddProjectButton() {
   const router = useRouter();
-  const [authorized, setAuthorized] = useState(false);
+  const { authorized } = useCMS();
   const [busy, setBusy] = useState(false);
-  useEffect(() => {
-    const client = createClient();
-    client.auth.getUser().then(({ data }) => setAuthorized(Boolean(data.user)));
-    const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => setAuthorized(Boolean(session?.user)));
-    return () => subscription.unsubscribe();
-  }, []);
+  const [error, setError] = useState('');
   if (!authorized) return null;
-  return <button type="button" className="btn-minimal" disabled={busy} onClick={async () => {
+  return <><button type="button" className="btn-minimal" disabled={busy} onClick={async () => {
     setBusy(true);
-    const response = await fetch('/api/projects', { method: 'POST' });
-    const result = await response.json();
-    setBusy(false);
-    if (result.success) router.push(`/projects/${result.slug}`);
-  }}>{busy ? 'Adding…' : 'Add project'}</button>;
+    setError('');
+    try {
+      const response = await fetch('/api/projects', { method: 'POST' });
+      const result = await response.json();
+      if (!response.ok || !result.success || !result.slug) throw new Error(result.message ?? 'Could not create project.');
+      router.push(`/projects/${result.slug}`);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Could not create project.');
+    } finally {
+      setBusy(false);
+    }
+  }}>{busy ? 'Adding…' : 'Add project'}</button>{error && <span role="alert">{error}</span>}</>;
 }

@@ -5,7 +5,7 @@ import './globals.css';
 import Navbar from '@/components/Navbar';
 import { getPortfolioData } from '@/lib/portfolio';
 import { CMSProvider } from '@/components/CMSProvider';
-import InlineEdit from '@/components/InlineEdit';
+import SectionEditor from '@/components/SectionEditor';
 
 // CMS content is read through the Supabase client, which Next.js cannot infer
 // as dynamic data. Render on each request so published edits appear immediately.
@@ -52,6 +52,15 @@ export default async function RootLayout({
 
         {/* Minimalist Architectural Footer */}
         <footer style={{ padding: 'var(--space-section) var(--space-page)', borderTop: '1px solid var(--site-rule)', marginLeft: 'var(--site-rail-width)' }}>
+          <SectionEditor id="footer" fields={[
+            { path: 'footer.monogram', label: 'Monogram', value: portfolio.footer.monogram },
+            { path: 'general.studioName', label: 'Studio name', value: portfolio.general.studioName },
+            { path: 'footer.projectsLabel', label: 'Projects link', value: portfolio.footer.projectsLabel },
+            { path: 'footer.aboutLabel', label: 'About link', value: portfolio.footer.aboutLabel },
+            { path: 'footer.contactLabel', label: 'Contact link', value: portfolio.footer.contactLabel },
+            { path: 'footer.rights', label: 'Copyright text', value: portfolio.footer.rights },
+            { path: 'footer.location', label: 'Location', value: portfolio.footer.location },
+          ]}>
           <div className="container" style={{
             display: 'flex',
             flexDirection: 'column',
@@ -69,7 +78,7 @@ export default async function RootLayout({
               fontSize: '1rem',
               fontWeight: 500
             }}>
-              <InlineEdit path="footer.monogram" value={portfolio.footer.monogram} />
+              {portfolio.footer.monogram}
             </div>
 
             {/* Navigation links in footer */}
@@ -80,9 +89,9 @@ export default async function RootLayout({
               letterSpacing: '0.15em',
               textTransform: 'uppercase'
             }}>
-              <Link href="/projects" style={{ opacity: 0.6 }}><InlineEdit path="footer.projectsLabel" value={portfolio.footer.projectsLabel} /></Link>
-              <Link href="/practice" style={{ opacity: 0.6 }}><InlineEdit path="footer.aboutLabel" value={portfolio.footer.aboutLabel} /></Link>
-              <Link href="/contact" style={{ opacity: 0.6 }}><InlineEdit path="footer.contactLabel" value={portfolio.footer.contactLabel} /></Link>
+              <Link href="/projects" style={{ opacity: 0.6 }}>{portfolio.footer.projectsLabel}</Link>
+              <Link href="/practice" style={{ opacity: 0.6 }}>{portfolio.footer.aboutLabel}</Link>
+              <Link href="/contact" style={{ opacity: 0.6 }}>{portfolio.footer.contactLabel}</Link>
             </div>
 
             {/* Copyright & Location */}
@@ -93,12 +102,13 @@ export default async function RootLayout({
               color: 'var(--site-muted)',
               lineHeight: '1.8'
             }}>
-              <p>© {currentYear} {portfolio.general.studioName}. <InlineEdit path="footer.rights" value={portfolio.footer.rights} /></p>
+              <p>© {currentYear} {portfolio.general.studioName}. {portfolio.footer.rights}</p>
               <p style={{ marginTop: '4px', fontSize: '0.65rem', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-                <InlineEdit path="footer.location" value={portfolio.footer.location} />
+                {portfolio.footer.location}
               </p>
             </div>
           </div>
+          </SectionEditor>
         </footer>
         </CMSProvider>
       </body>

@@ -1,8 +1,8 @@
 import styles from './team.module.css';
 import { getPortfolioData } from '@/lib/portfolio';
 import { TeamMember } from '@/data/types';
-import TeamMemberEditor from '@/components/TeamMemberEditor';
-import ImageFieldEditor from '@/components/ImageFieldEditor';
+import PortfolioImage from '@/components/PortfolioImage';
+import SectionEditor from '@/components/SectionEditor';
 
 export const metadata = {
   title: 'Team',
@@ -22,22 +22,32 @@ export default async function TeamPage() {
         </div>
 
         {/* Team Grid */}
+        <SectionEditor id="team" allowTeamMembers fields={team.flatMap((member, index) => [
+          { path: `team.${index}.name`, label: `Member ${index + 1} name`, value: member.name },
+          { path: `team.${index}.role`, label: `Member ${index + 1} role`, value: member.role },
+          { path: `team.${index}.bio`, label: `Member ${index + 1} biography`, value: member.bio, type: 'multiline' as const },
+          { path: `team.${index}.photo`, label: `Member ${index + 1} photo`, value: member.photo, type: 'image' as const },
+          { path: `team.${index}.active`, label: `Member ${index + 1} active`, value: member.active, type: 'boolean' as const },
+        ])}>
         <div className={styles.grid}>
           {team.map((member: TeamMember) => (
             <div key={member.slug} className={styles.card}>
               <div className={styles.imageOuterWrapper}>
                 <div className={styles.imageInnerWrapper}>
-                  <ImageFieldEditor path={`team.${team.indexOf(member)}.photo`} value={member.photo} alt={member.name} imageClassName={`${styles.photo} ${!member.active ? styles.photoInactive : ''}`} sizes="(max-width: 768px) 200px, 220px" />
+                  <PortfolioImage value={member.photo} alt={member.name} imageClassName={`${styles.photo} ${!member.active ? styles.photoInactive : ''}`} sizes="(max-width: 768px) 200px, 220px" />
                 </div>
               </div>
 
-              <TeamMemberEditor member={member} index={team.indexOf(member)} nameClass={styles.name} roleClass={`${styles.role} ${!member.active ? styles.roleInactive : ''}`} bioClass={styles.bio} />
+              <h3 className={styles.name}>{member.name}</h3>
+              <p className={`${styles.role} ${!member.active ? styles.roleInactive : ''}`}>{member.role}</p>
+              <p className={styles.bio}>{member.bio}</p>
               {!member.active && (
                 <span className={styles.formerBadge}>Ex-Colaborador</span>
               )}
             </div>
           ))}
         </div>
+        </SectionEditor>
       </div>
     </div>
   );

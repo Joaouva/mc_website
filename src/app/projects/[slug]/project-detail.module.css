@@ -5,6 +5,7 @@
 .title { max-width: 12ch; margin: 0; font-size: clamp(3.5rem, 9vw, 10rem); font-weight: 400; letter-spacing: -.085em; line-height: .82; }
 .imageCardFull { position: relative; min-height: min(72vw, 56rem); overflow: hidden; background: #d8d6d1; }
 .galleryImage { object-fit: cover; }
+.detailImagesRow .imageCardHalf { aspect-ratio: auto; min-height: 18rem; }
 .contentSplit { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(14rem, .6fr); gap: clamp(2rem, 9vw, 11rem); max-width: 78rem; margin: var(--space-major) auto; }
 .description p { margin: 0; font-size: clamp(1.35rem, 2.3vw, 2.25rem); letter-spacing: -.03em; line-height: 1.28; }
 .sidebar { display: flex; flex-direction: column; gap: 1rem; margin: 0; font-size: .9rem; }

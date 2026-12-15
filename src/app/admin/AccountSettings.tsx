@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import styles from './admin.module.css';
+import PasswordInput from '@/components/PasswordInput';
 
 export default function AccountSettings() {
   const [email, setEmail] = useState('');
@@ -44,11 +45,11 @@ export default function AccountSettings() {
     <form onSubmit={changePassword}>
       <div className="form-group">
         <label className="form-label" htmlFor="account-password">New password</label>
-        <input id="account-password" className="form-input" type="password" autoComplete="new-password" minLength={12} required value={password} onChange={event => setPassword(event.target.value)} />
+        <PasswordInput id="account-password" className="form-input" autoComplete="new-password" minLength={12} required value={password} onChange={event => setPassword(event.target.value)} showLabel="Show" hideLabel="Hide" />
       </div>
       <div className="form-group">
         <label className="form-label" htmlFor="account-confirmation">Confirm password</label>
-        <input id="account-confirmation" className="form-input" type="password" autoComplete="new-password" required value={confirmation} onChange={event => setConfirmation(event.target.value)} />
+        <PasswordInput id="account-confirmation" className="form-input" autoComplete="new-password" required value={confirmation} onChange={event => setConfirmation(event.target.value)} showLabel="Show" hideLabel="Hide" />
       </div>
       <button className="btn-minimal" disabled={busy || !email} type="submit">{busy ? 'Saving…' : 'Update password'}</button>
     </form>

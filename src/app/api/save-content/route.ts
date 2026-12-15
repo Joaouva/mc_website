@@ -3,6 +3,19 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import type { PortfolioData } from '@/data/types';
 import { normalizePortfolioContent } from '@/lib/portfolio';
+import { randomUUID } from 'node:crypto';
+
+type NewTeamMember = Omit<PortfolioData['team'][number], 'slug'>;
+
+function isNewTeamMember(value: unknown): value is NewTeamMember {
+  if (!value || typeof value !== 'object') return false;
+  const member = value as Record<string, unknown>;
+  return typeof member.name === 'string' && member.name.trim().length > 0 && member.name.length <= 200
+    && typeof member.role === 'string' && member.role.length <= 200
+    && typeof member.bio === 'string' && member.bio.length <= 20000
+    && typeof member.photo === 'string' && /^https:\/\//.test(member.photo)
+    && typeof member.active === 'boolean';
+}
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
@@ -59,15 +72,22 @@ export async function PATCH(request: Request) {
   if (!client) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
   const allowedPath = /^(general\.(name|title|description|studioName|logoUrl|profileImage)|general\.bio\.\d+|contact\.(email|phone|address|instagram|linkedin)|home\.(heroImage|heroKicker|heroTitle|heroLink|introCaption|statementKicker|statementTitle|statementLink|projectsTitle|projectsLink)|footer\.(monogram|projectsLabel|aboutLabel|contactLabel|location|rights)|navigation\.(projects|about|team|contact)|curriculum\.\d+\.(title|period|description)|projects\.\d+\.(title|slug|category|year|location|description|tags|images)|team\.\d+\.(name|role|bio|active|photo))$/;
   let updates: Array<{ path: string; value: unknown }>;
+  let newTeamMembers: NewTeamMember[] = [];
   try {
-    const body = await request.json() as { path?: string; value?: unknown; updates?: Array<{ path?: string; value?: unknown }> };
+    const body = await request.json() as { path?: string; value?: unknown; updates?: Array<{ path?: string; value?: unknown }>; newTeamMembers?: unknown };
+    if (body.newTeamMembers !== undefined) {
+      if (!Array.isArray(body.newTeamMembers) || body.newTeamMembers.length > 100 || !body.newTeamMembers.every(isNewTeamMember)) {
+        return NextResponse.json({ success: false, message: 'Invalid new team member.' }, { status: 400 });
+      }
+      newTeamMembers = body.newTeamMembers;
+    }
     updates = Array.isArray(body.updates)
       ? body.updates.filter((update): update is { path: string; value: unknown } => typeof update.path === 'string').map(({ path, value }) => ({ path, value }))
       : body.path ? [{ path: body.path, value: body.value }] : [];
   } catch {
     return NextResponse.json({ success: false, message: 'Invalid JSON payload.' }, { status: 400 });
   }
-  if (!updates.length || updates.length > 100 || updates.some(({ path }) => !allowedPath.test(path))) {
+  if ((!updates.length && !newTeamMembers.length) || updates.length > 100 || updates.some(({ path }) => !allowedPath.test(path))) {
     return NextResponse.json({ success: false, message: 'Invalid content update.' }, { status: 400 });
   }
   const { data: row, error: loadError } = await client.from('portfolio_content').select('content, updated_at').eq('id', 1).single();
@@ -86,6 +106,9 @@ export async function PATCH(request: Request) {
     }
     (target as Record<string, unknown>)[parts.at(-1)!] = value;
   }
+  content.team.push(...newTeamMembers.map(({ name, role, bio, photo, active }) => ({
+    slug: `member-${randomUUID()}`, name: name.trim(), role, bio, photo, active,
+  })));
   const { data: savedRow, error: saveError } = await client.from('portfolio_content').update({ content, updated_at: new Date().toISOString() }).eq('id', 1).eq('updated_at', row.updated_at).select('id').maybeSingle();
   if (saveError) return NextResponse.json({ success: false, message: saveError.message }, { status: 500 });
   if (!savedRow) return NextResponse.json({ success: false, message: 'Content changed in another session. Reload and try again.' }, { status: 409 });

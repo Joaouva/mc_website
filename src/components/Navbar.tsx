@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import styles from './Navbar.module.css';
 import type { ContactInfo, GeneralInfo } from '@/data/types';
 import { useCMS } from './CMSProvider';
-import InlineEdit from './InlineEdit';
+import SectionEditor from './SectionEditor';
 
 export default function Navbar({ contact, general, monogram, navigation }: { contact: ContactInfo; general: Pick<GeneralInfo, 'name'>; monogram: string; navigation: { projects: string; about: string; team: string; contact: string } }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,14 +22,17 @@ export default function Navbar({ contact, general, monogram, navigation }: { con
 
   return (
     <header className={styles.header}>
+      <SectionEditor id="navigation" className={styles.navigationSection} fields={[
+        { path: 'general.name', label: 'Name', value: general.name },
+        { path: 'footer.monogram', label: 'Monogram', value: monogram },
+        ...navItems.map(item => ({ path: item.contentPath, label: `${item.label} link`, value: item.label })),
+      ]}>
       <div className={styles.navbar}>
         {/* Brand Logo / Monogram */}
         <Link href="/" className={styles.logoContainer} onClick={() => setIsOpen(false)}>
-          <span className={styles.logoLogo}><InlineEdit path="footer.monogram" value={monogram} /></span>
-          <span className={styles.logoName}><InlineEdit path="general.name" value={general.name} /></span>
+          <span className={styles.logoLogo}>{monogram}</span>
+          <span className={styles.logoName}>{general.name}</span>
         </Link>
-        {isAdmin && <Link href="/admin" className={styles.adminButton}>Admin</Link>}
-
         {/* Desktop Navigation */}
         <nav className={styles.desktopNav}>
           {navItems.map((item) => {
@@ -40,10 +43,11 @@ export default function Navbar({ contact, general, monogram, navigation }: { con
                 href={item.path}
                 className={`${styles.navLink} ${isActive ? styles.activeLink : ''}`}
               >
-                <InlineEdit path={item.contentPath} value={item.label} />
+                {item.label}
               </Link>
             );
           })}
+          {isAdmin && <Link href="/admin" aria-current={pathname.startsWith('/admin') ? 'page' : undefined} className={`${styles.navLink} ${styles.adminButton}`}>Admin</Link>}
           {/* Global Social Links Divider */}
           {(contact.instagram || contact.linkedin) && <div className={styles.socialDivider}></div>}
 
@@ -107,10 +111,11 @@ export default function Navbar({ contact, general, monogram, navigation }: { con
                 className={`${styles.mobileLink} ${isActive ? styles.mobileActive : ''}`}
                 onClick={() => setIsOpen(false)}
               >
-                <InlineEdit path={item.contentPath} value={item.label} />
+                {item.label}
               </Link>
             );
           })}
+          {isAdmin && <Link href="/admin" aria-current={pathname.startsWith('/admin') ? 'page' : undefined} className={`${styles.mobileLink} ${styles.adminButton}`} onClick={() => setIsOpen(false)}>Admin</Link>}
           {/* Mobile Drawer Socials */}
           {(contact.instagram || contact.linkedin) && (
             <div className={styles.mobileSocials}>
@@ -150,6 +155,7 @@ export default function Navbar({ contact, general, monogram, navigation }: { con
           )}
         </nav>
       </div>
+      </SectionEditor>
     </header>
   );
 }

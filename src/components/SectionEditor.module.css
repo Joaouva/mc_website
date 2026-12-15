@@ -1,0 +1,13 @@
+.section { min-width: 0; }
+.controls, .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.controls { justify-content: flex-end; padding: .25rem .5rem; }
+.controls button, .actions button { padding: .35rem .7rem; border: 1px solid #111; border-radius: 6px; background: #111; color: #fff; font: inherit; font-size: .85rem; cursor: pointer; }
+.actions button:disabled { opacity: .5; cursor: default; }
+.editor { display: grid; gap: 1rem; padding: 1rem; color: var(--site-ink); background: var(--site-paper); }
+.field, .field label { display: grid; gap: .35rem; }
+.field input:not([type="checkbox"]), .field textarea { width: 100%; padding: .5rem; border: 1px solid #999; border-radius: 0; background: #fff; color: #111; font: inherit; }
+.field input[type="checkbox"] { justify-self: start; }
+.field textarea { min-height: 6rem; resize: vertical; }
+.preview { position: relative; width: min(100%, 20rem); height: 12rem; }
+.preview img { object-fit: cover; }
+.photos { display: grid; gap: .75rem; min-width: 0; }

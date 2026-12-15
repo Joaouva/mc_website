@@ -1,7 +1,7 @@
 import styles from './practice.module.css';
 import { getPortfolioData } from '@/lib/portfolio';
-import InlineEdit from '@/components/InlineEdit';
-import ImageFieldEditor from '@/components/ImageFieldEditor';
+import PortfolioImage from '@/components/PortfolioImage';
+import SectionEditor from '@/components/SectionEditor';
 
 export const metadata = {
   title: 'About',
@@ -19,12 +19,17 @@ export default async function PracticePage() {
   return (
     <div className={`${styles.container} container animate-slide-up`}>
       {/* 1. Profile section */}
+      <SectionEditor id="practice-profile" fields={[
+        { path: 'general.name', label: 'Name', value: general.name },
+        { path: 'general.profileImage', label: 'Profile image', value: general.profileImage, type: 'image' },
+        ...general.bio.map((value, index) => ({ path: `general.bio.${index}`, label: `Biography ${index + 1}`, value, type: 'multiline' as const })),
+      ]}>
       <section className={styles.profileSection}>
         {/* Profile Image with decorative halo background */}
         <div className={styles.imageOuterWrapper}>
           <div className={styles.watercolorHalo}></div>
           <div className={styles.imageInnerWrapper}>
-            <ImageFieldEditor path="general.profileImage" value={general.profileImage} alt={general.name} imageClassName={styles.profileImage} sizes="(max-width: 768px) 320px, 320px" priority />
+            <PortfolioImage value={general.profileImage} alt={general.name} imageClassName={styles.profileImage} sizes="(max-width: 768px) 320px, 320px" priority />
           </div>
         </div>
 
@@ -34,24 +39,30 @@ export default async function PracticePage() {
             About the Architect
           </p>
           <h1 className="serif-title" style={{ fontSize: '3rem', color: 'var(--site-ink)' }}>
-            <InlineEdit path="general.name" value={general.name} />
+            {general.name}
           </h1>
           
           {/* Highlighted core introductory text */}
           <p className={styles.bioHighlight}>
-            <InlineEdit path="general.bio.0" value={bioHighlight} multiline />
+            {bioHighlight}
           </p>
 
           {/* Core biography body lines */}
           {bioBody.map((paragraph, index) => (
             <p key={index}>
-              <InlineEdit path={`general.bio.${index+1}`} value={paragraph} multiline />
+              {paragraph}
             </p>
           ))}
         </div>
       </section>
+      </SectionEditor>
 
       {/* 2. Professional Timeline History */}
+      <SectionEditor id="curriculum" fields={portfolio.curriculum.flatMap((item, index) => [
+        { path: `curriculum.${index}.title`, label: `Entry ${index + 1} title`, value: item.title },
+        { path: `curriculum.${index}.period`, label: `Entry ${index + 1} period`, value: item.period },
+        { path: `curriculum.${index}.description`, label: `Entry ${index + 1} description`, value: item.description, type: 'multiline' as const },
+      ])}>
       <section className={styles.timelineSection}>
         <h2 className="serif-title">Curriculum Vitae</h2>
         
@@ -60,35 +71,36 @@ export default async function PracticePage() {
             {/* Timeline Item 1 */}
             <div className="timeline-item">
               <div className="timeline-dot"></div>
-              <h3 className={styles.timelineTitle}><InlineEdit path="curriculum.0.title" value={portfolio.curriculum[0].title} /></h3>
-              <p className={styles.timelinePeriod}><InlineEdit path="curriculum.0.period" value={portfolio.curriculum[0].period} /></p>
+              <h3 className={styles.timelineTitle}>{portfolio.curriculum[0].title}</h3>
+              <p className={styles.timelinePeriod}>{portfolio.curriculum[0].period}</p>
               <p className={styles.timelineDesc}>
-                <InlineEdit path="curriculum.0.description" value={portfolio.curriculum[0].description} multiline />
+                {portfolio.curriculum[0].description}
               </p>
             </div>
 
             {/* Timeline Item 2 */}
             <div className="timeline-item">
               <div className="timeline-dot"></div>
-              <h3 className={styles.timelineTitle}><InlineEdit path="curriculum.1.title" value={portfolio.curriculum[1].title} /></h3>
-              <p className={styles.timelinePeriod}><InlineEdit path="curriculum.1.period" value={portfolio.curriculum[1].period} /></p>
+              <h3 className={styles.timelineTitle}>{portfolio.curriculum[1].title}</h3>
+              <p className={styles.timelinePeriod}>{portfolio.curriculum[1].period}</p>
               <p className={styles.timelineDesc}>
-                <InlineEdit path="curriculum.1.description" value={portfolio.curriculum[1].description} multiline />
+                {portfolio.curriculum[1].description}
               </p>
             </div>
 
             {/* Timeline Item 3 */}
             <div className="timeline-item">
               <div className="timeline-dot"></div>
-              <h3 className={styles.timelineTitle}><InlineEdit path="curriculum.2.title" value={portfolio.curriculum[2].title} /></h3>
-              <p className={styles.timelinePeriod}><InlineEdit path="curriculum.2.period" value={portfolio.curriculum[2].period} /></p>
+              <h3 className={styles.timelineTitle}>{portfolio.curriculum[2].title}</h3>
+              <p className={styles.timelinePeriod}>{portfolio.curriculum[2].period}</p>
               <p className={styles.timelineDesc}>
-                <InlineEdit path="curriculum.2.description" value={portfolio.curriculum[2].description} multiline />
+                {portfolio.curriculum[2].description}
               </p>
             </div>
           </div>
         </div>
       </section>
+      </SectionEditor>
     </div>
   );
 }
